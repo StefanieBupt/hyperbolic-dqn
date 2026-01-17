@@ -11,7 +11,7 @@ This repository contains the implementation of **Hyperbolic DQN** for Traffic Si
 - **GH-RL Paradigm**: General Hyperbolic Reinforcement Learning paradigm with H-MDP
 - **Hyperbolic DQN**: Deep Q-Network operating in hyperbolic space using HMLP
 - **70% fewer parameters** than attention-based methods
-- **49% improvement** on large-scale networks (256 intersections)
+- **47% improvement** on large-scale networks (256 intersections)
 
 ## Installation
 
@@ -51,7 +51,7 @@ python run_hyperboliclight.py -custom -mod HyperbolicLight -memo test
 | Jinan | 245.03s | 0.6% |
 | Hangzhou | 270.34s | 0.4% |
 | New York | 882.77s | 4.5% |
-| City256 | 926.25s | **49.1%** |
+| City256 | 926.25s | **47.1%** |
 
 ## Citation
 

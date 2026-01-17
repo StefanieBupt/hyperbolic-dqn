@@ -1,0 +1,3695 @@
+nohup: ignoring input
+2026-01-13 14:44:02.340176: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-01-13 14:44:03.268060: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+[INFO] Injected CrossLight into DIC_AGENTS
+[INFO] Patched Generator.generate to support CrossLight
+[INFO] Patched Updater.load_sample_for_agents to support CrossLight
+============================================================
+[CrossLight] Model: CrossLight
+[CrossLight] num_intersections: 196
+[CrossLight] traffic_files: ['anon_28_7_newyork_real_double.json', 'anon_28_7_newyork_real_triple.json']
+============================================================
+round 0 starts
+==============  generator =============
+2026-01-13 14:44:04.721896: I tensorflow/compiler/xla/stream_executor/cuda/cuda_gpu_executor.cc:995] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+2026-01-13 14:44:04.777441: W tensorflow/core/common_runtime/gpu/gpu_device.cc:1960] Cannot dlopen some GPU libraries. Please make sure the missing libraries mentioned above are installed properly if you would like to use GPU. Follow the guide at https://www.tensorflow.org/install/gpu for how to download and setup the required libraries for your platform.
+Skipping registering GPU devices...
+Model: "model"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 196, 32)]            0         []                            
+                                                                                                  
+ shared_encoder_1 (Dense)    (None, 196, 64)              2112      ['feature[0][0]']             
+                                                                                                  
+ shared_encoder_2 (Dense)    (None, 196, 64)              4160      ['shared_encoder_1[0][0]']    
+                                                                                                  
+ adapter_down (Dense)        (None, 196, 16)              1040      ['shared_encoder_2[0][0]']    
+                                                                                                  
+ adapter_up (Dense)          (None, 196, 64)              1088      ['adapter_down[0][0]']        
+                                                                                                  
+ adapter_residual (Add)      (None, 196, 64)              0         ['shared_encoder_2[0][0]',    
+                                                                     'adapter_up[0][0]']          
+                                                                                                  
+ meta_context (Dense)        (None, 196, 48)              3120      ['adapter_residual[0][0]']    
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 196, 5, 196)]        0         []                            
+ er)                                                                                              
+                                                                                                  
+ repeat_vector3d (RepeatVec  (None, 196, 196, 48)         0         ['meta_context[0][0]']        
+ tor3D)                                                                                           
+                                                                                                  
+ lambda (Lambda)             (None, 196, 5, 48)           0         ['adjacency_matrix[0][0]',    
+                                                                     'repeat_vector3d[0][0]']     
+                                                                                                  
+ neighbor_agg (Dense)        (None, 196, 5, 48)           2352      ['lambda[0][0]']              
+                                                                                                  
+ avg_neighbor (Lambda)       (None, 196, 48)              0         ['neighbor_agg[0][0]']        
+                                                                                                  
+ concatenate (Concatenate)   (None, 196, 96)              0         ['meta_context[0][0]',        
+                                                                     'avg_neighbor[0][0]']        
+                                                                                                  
+ fusion_gate (Dense)         (None, 196, 48)              4656      ['concatenate[0][0]']         
+                                                                                                  
+ lambda_1 (Lambda)           (None, 196, 48)              0         ['fusion_gate[0][0]']         
+                                                                                                  
+ multiply (Multiply)         (None, 196, 48)              0         ['fusion_gate[0][0]',         
+                                                                     'meta_context[0][0]']        
+                                                                                                  
+ multiply_1 (Multiply)       (None, 196, 48)              0         ['lambda_1[0][0]',            
+                                                                     'avg_neighbor[0][0]']        
+                                                                                                  
+ gated_fusion (Add)          (None, 196, 48)              0         ['multiply[0][0]',            
+                                                                     'multiply_1[0][0]']          
+                                                                                                  
+ hidden_layer (Dense)        (None, 196, 32)              1568      ['gated_fusion[0][0]']        
+                                                                                                  
+ action_layer (Dense)        (None, 196, 4)               132       ['hidden_layer[0][0]']        
+                                                                                                  
+==================================================================================================
+Total params: 20228 (79.02 KB)
+Trainable params: 20228 (79.02 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Model: "model_1"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 196, 32)]            0         []                            
+                                                                                                  
+ shared_encoder_1 (Dense)    (None, 196, 64)              2112      ['feature[0][0]']             
+                                                                                                  
+ shared_encoder_2 (Dense)    (None, 196, 64)              4160      ['shared_encoder_1[0][0]']    
+                                                                                                  
+ adapter_down (Dense)        (None, 196, 16)              1040      ['shared_encoder_2[0][0]']    
+                                                                                                  
+ adapter_up (Dense)          (None, 196, 64)              1088      ['adapter_down[0][0]']        
+                                                                                                  
+ adapter_residual (Add)      (None, 196, 64)              0         ['shared_encoder_2[0][0]',    
+                                                                     'adapter_up[0][0]']          
+                                                                                                  
+ meta_context (Dense)        (None, 196, 48)              3120      ['adapter_residual[0][0]']    
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 196, 5, 196)]        0         []                            
+ er)                                                                                              
+                                                                                                  
+ repeat_vector3d_1 (RepeatV  (None, 196, 196, 48)         0         ['meta_context[0][0]']        
+ ector3D)                                                                                         
+                                                                                                  
+ lambda_2 (Lambda)           (None, 196, 5, 48)           0         ['adjacency_matrix[0][0]',    
+                                                                     'repeat_vector3d_1[0][0]']   
+                                                                                                  
+ neighbor_agg (Dense)        (None, 196, 5, 48)           2352      ['lambda_2[0][0]']            
+                                                                                                  
+ avg_neighbor (Lambda)       (None, 196, 48)              0         ['neighbor_agg[0][0]']        
+                                                                                                  
+ concatenate_1 (Concatenate  (None, 196, 96)              0         ['meta_context[0][0]',        
+ )                                                                   'avg_neighbor[0][0]']        
+                                                                                                  
+ fusion_gate (Dense)         (None, 196, 48)              4656      ['concatenate_1[0][0]']       
+                                                                                                  
+ lambda_3 (Lambda)           (None, 196, 48)              0         ['fusion_gate[0][0]']         
+                                                                                                  
+ multiply_2 (Multiply)       (None, 196, 48)              0         ['fusion_gate[0][0]',         
+                                                                     'meta_context[0][0]']        
+                                                                                                  
+ multiply_3 (Multiply)       (None, 196, 48)              0         ['lambda_3[0][0]',            
+                                                                     'avg_neighbor[0][0]']        
+                                                                                                  
+ gated_fusion (Add)          (None, 196, 48)              0         ['multiply_2[0][0]',          
+                                                                     'multiply_3[0][0]']          
+                                                                                                  
+ hidden_layer (Dense)        (None, 196, 32)              1568      ['gated_fusion[0][0]']        
+                                                                                                  
+ action_layer (Dense)        (None, 196, 4)               132       ['hidden_layer[0][0]']        
+                                                                                                  
+==================================================================================================
+Total params: 20228 (79.02 KB)
+Trainable params: 20228 (79.02 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Create intersection agent time:  0.5546751022338867
+make generator
+ ============= self.eng.reset() to be implemented ==========
+time: 0.0
+Step time:  0.9034230709075928
+time: 0.0, running_time: 0.9797494411468506
+time: 15.0
+Step time:  0.9887435436248779
+time: 15.0, running_time: 1.0076594352722168
+time: 30.0
+Step time:  0.9570012092590332
+time: 30.0, running_time: 0.9772825241088867
+time: 45.0
+Step time:  0.9987056255340576
+time: 45.0, running_time: 1.0209136009216309
+time: 60.0
+Step time:  0.8281803131103516
+time: 60.0, running_time: 0.8479495048522949
+time: 75.0
+Step time:  1.1365461349487305
+time: 75.0, running_time: 1.1600170135498047
+time: 90.0
+Step time:  0.7891056537628174
+time: 90.0, running_time: 0.8090815544128418
+time: 105.0
+Step time:  1.1202962398529053
+time: 105.0, running_time: 1.1411981582641602
+time: 120.0
+Step time:  0.7658226490020752
+time: 120.0, running_time: 0.7862834930419922
+time: 135.0
+Step time:  1.1462254524230957
+time: 135.0, running_time: 1.1659939289093018
+time: 150.0
+Step time:  0.8557686805725098
+time: 150.0, running_time: 0.8759984970092773
+time: 165.0
+Step time:  1.2568984031677246
+time: 165.0, running_time: 1.279369831085205
+time: 180.0
+Step time:  0.7957751750946045
+time: 180.0, running_time: 0.8188691139221191
+time: 195.0
+Step time:  1.27951979637146
+time: 195.0, running_time: 1.3017394542694092
+time: 210.0
+Step time:  0.8715226650238037
+time: 210.0, running_time: 0.8986949920654297
+time: 225.0
+Step time:  0.7996311187744141
+time: 225.0, running_time: 0.8218932151794434
+time: 240.0
+Step time:  1.3971590995788574
+time: 240.0, running_time: 1.4201300144195557
+time: 255.0
+Step time:  0.7925827503204346
+time: 255.0, running_time: 0.8125805854797363
+time: 270.0
+Step time:  0.7582178115844727
+time: 270.0, running_time: 0.7782003879547119
+time: 285.0
+Step time:  1.6284732818603516
+time: 285.0, running_time: 1.6484193801879883
+time: 300.0
+Step time:  1.0330185890197754
+time: 300.0, running_time: 1.0568773746490479
+time: 315.0
+Step time:  0.888695240020752
+time: 315.0, running_time: 0.9123742580413818
+time: 330.0
+Step time:  1.5464158058166504
+time: 330.0, running_time: 1.5663483142852783
+time: 345.0
+Step time:  0.8451566696166992
+time: 345.0, running_time: 0.8651740550994873
+time: 360.0
+Step time:  0.9326145648956299
+time: 360.0, running_time: 0.9567151069641113
+time: 375.0
+Step time:  0.9034836292266846
+time: 375.0, running_time: 0.9231164455413818
+time: 390.0
+Step time:  1.64384126663208
+time: 390.0, running_time: 1.664057970046997
+time: 405.0
+Step time:  0.8507459163665771
+time: 405.0, running_time: 0.8708419799804688
+time: 420.0
+Step time:  0.8704729080200195
+time: 420.0, running_time: 0.8914389610290527
+time: 435.0
+Step time:  0.897897481918335
+time: 435.0, running_time: 0.9180231094360352
+time: 450.0
+Step time:  1.7769711017608643
+time: 450.0, running_time: 1.7978947162628174
+time: 465.0
+Step time:  0.8537688255310059
+time: 465.0, running_time: 0.8740267753601074
+time: 480.0
+Step time:  0.873708963394165
+time: 480.0, running_time: 0.8939144611358643
+time: 495.0
+Step time:  1.2014460563659668
+time: 495.0, running_time: 1.221195936203003
+time: 510.0
+Step time:  1.2571783065795898
+time: 510.0, running_time: 1.282472848892212
+time: 525.0
+Step time:  2.435331344604492
+time: 525.0, running_time: 2.461148977279663
+time: 540.0
+Step time:  1.2835032939910889
+time: 540.0, running_time: 1.309431552886963
+time: 555.0
+Step time:  1.2327814102172852
+time: 555.0, running_time: 1.2588720321655273
+time: 570.0
+Step time:  1.2812352180480957
+time: 570.0, running_time: 1.3057920932769775
+time: 585.0
+Step time:  1.2036962509155273
+time: 585.0, running_time: 1.2314512729644775
+time: 600.0
+Step time:  2.7288055419921875
+time: 600.0, running_time: 2.7550671100616455
+time: 615.0
+Step time:  1.1469919681549072
+time: 615.0, running_time: 1.175313949584961
+time: 630.0
+Step time:  1.309105396270752
+time: 630.0, running_time: 1.3331048488616943
+time: 645.0
+Step time:  1.262580394744873
+time: 645.0, running_time: 1.2868449687957764
+time: 660.0
+Step time:  1.3470699787139893
+time: 660.0, running_time: 1.3731143474578857
+time: 675.0
+Step time:  1.2933945655822754
+time: 675.0, running_time: 1.3153297901153564
+time: 690.0
+Step time:  2.9534313678741455
+time: 690.0, running_time: 2.98044490814209
+time: 705.0
+Step time:  1.2321040630340576
+time: 705.0, running_time: 1.2574095726013184
+time: 720.0
+Step time:  1.2861154079437256
+time: 720.0, running_time: 1.3119583129882812
+time: 735.0
+Step time:  1.3081340789794922
+time: 735.0, running_time: 1.3337461948394775
+time: 750.0
+Step time:  1.2659916877746582
+time: 750.0, running_time: 1.290832281112671
+time: 765.0
+Step time:  1.3262896537780762
+time: 765.0, running_time: 1.3515651226043701
+time: 780.0
+Step time:  3.2270021438598633
+time: 780.0, running_time: 3.2550010681152344
+time: 795.0
+Step time:  1.3835234642028809
+time: 795.0, running_time: 1.4121966361999512
+time: 810.0
+Step time:  1.3475124835968018
+time: 810.0, running_time: 1.3754210472106934
+time: 825.0
+Step time:  1.2806332111358643
+time: 825.0, running_time: 1.3059773445129395
+time: 840.0
+Step time:  1.390167474746704
+time: 840.0, running_time: 1.416571855545044
+time: 855.0
+Step time:  1.0230624675750732
+time: 855.0, running_time: 1.047095537185669
+time: 870.0
+Step time:  1.040280818939209
+time: 870.0, running_time: 1.0602476596832275
+time: 885.0
+Step time:  2.6581928730010986
+time: 885.0, running_time: 2.686856746673584
+time: 900.0
+Step time:  1.06773042678833
+time: 900.0, running_time: 1.087691068649292
+time: 915.0
+Step time:  1.0286691188812256
+time: 915.0, running_time: 1.0527236461639404
+time: 930.0
+Step time:  1.046337604522705
+time: 930.0, running_time: 1.0664362907409668
+time: 945.0
+Step time:  1.121394395828247
+time: 945.0, running_time: 1.1467609405517578
+time: 960.0
+Step time:  1.1576313972473145
+time: 960.0, running_time: 1.1822097301483154
+time: 975.0
+Step time:  1.1623725891113281
+time: 975.0, running_time: 1.1883420944213867
+time: 990.0
+Step time:  1.076631784439087
+time: 990.0, running_time: 1.0979979038238525
+time: 1005.0
+Step time:  3.0609500408172607
+time: 1005.0, running_time: 3.089059591293335
+time: 1020.0
+Step time:  1.1332833766937256
+time: 1020.0, running_time: 1.154278039932251
+time: 1035.0
+Step time:  1.0278940200805664
+time: 1035.0, running_time: 1.0484378337860107
+time: 1050.0
+Step time:  1.0149641036987305
+time: 1050.0, running_time: 1.039196252822876
+time: 1065.0
+Step time:  1.0094850063323975
+time: 1065.0, running_time: 1.0305352210998535
+time: 1080.0
+Step time:  1.0479965209960938
+time: 1080.0, running_time: 1.0688631534576416
+time: 1095.0
+Step time:  1.0787274837493896
+time: 1095.0, running_time: 1.1056251525878906
+time: 1110.0
+Step time:  1.1768295764923096
+time: 1110.0, running_time: 1.2007958889007568
+time: 1125.0
+Step time:  1.0673954486846924
+time: 1125.0, running_time: 1.0884239673614502
+time: 1140.0
+Step time:  3.3620457649230957
+time: 1140.0, running_time: 3.3824357986450195
+time: 1155.0
+Step time:  1.2044320106506348
+time: 1155.0, running_time: 1.2253689765930176
+time: 1170.0
+Step time:  1.165041446685791
+time: 1170.0, running_time: 1.1877501010894775
+time: 1185.0
+Step time:  1.1296234130859375
+time: 1185.0, running_time: 1.149928331375122
+time: 1200.0
+Step time:  1.1398563385009766
+time: 1200.0, running_time: 1.1606292724609375
+time: 1215.0
+Step time:  1.1419754028320312
+time: 1215.0, running_time: 1.1661608219146729
+time: 1230.0
+Step time:  1.1828241348266602
+time: 1230.0, running_time: 1.2024390697479248
+time: 1245.0
+Step time:  1.188431978225708
+time: 1245.0, running_time: 1.2089674472808838
+time: 1260.0
+Step time:  1.2019827365875244
+time: 1260.0, running_time: 1.22212815284729
+time: 1275.0
+Step time:  1.2643463611602783
+time: 1275.0, running_time: 1.290574073791504
+time: 1290.0
+Step time:  3.7923293113708496
+time: 1290.0, running_time: 3.812011957168579
+time: 1305.0
+Step time:  1.1692256927490234
+time: 1305.0, running_time: 1.189333438873291
+time: 1320.0
+Step time:  1.2709434032440186
+time: 1320.0, running_time: 1.2910466194152832
+time: 1335.0
+Step time:  1.1828298568725586
+time: 1335.0, running_time: 1.205580472946167
+time: 1350.0
+Step time:  1.1559696197509766
+time: 1350.0, running_time: 1.1766622066497803
+time: 1365.0
+Step time:  1.2181847095489502
+time: 1365.0, running_time: 1.2378299236297607
+time: 1380.0
+Step time:  1.1951994895935059
+time: 1380.0, running_time: 1.2149255275726318
+time: 1395.0
+Step time:  1.1924912929534912
+time: 1395.0, running_time: 1.2160203456878662
+time: 1410.0
+Step time:  1.2140827178955078
+time: 1410.0, running_time: 1.2378599643707275
+time: 1425.0
+Step time:  1.3116939067840576
+time: 1425.0, running_time: 1.3371350765228271
+time: 1440.0
+Step time:  1.2849209308624268
+time: 1440.0, running_time: 1.3056731224060059
+time: 1455.0
+Step time:  4.060827016830444
+time: 1455.0, running_time: 4.081178188323975
+time: 1470.0
+Step time:  1.2017879486083984
+time: 1470.0, running_time: 1.2295830249786377
+time: 1485.0
+Step time:  1.165381908416748
+time: 1485.0, running_time: 1.1860225200653076
+time: 1500.0
+Step time:  1.2795512676239014
+time: 1500.0, running_time: 1.2998499870300293
+time: 1515.0
+Step time:  1.2363903522491455
+time: 1515.0, running_time: 1.2567040920257568
+time: 1530.0
+Step time:  1.4497663974761963
+time: 1530.0, running_time: 1.470191240310669
+time: 1545.0
+Step time:  1.1091203689575195
+time: 1545.0, running_time: 1.1295175552368164
+time: 1560.0
+Step time:  1.2259554862976074
+time: 1560.0, running_time: 1.2477977275848389
+time: 1575.0
+Step time:  1.328988790512085
+time: 1575.0, running_time: 1.3521723747253418
+time: 1590.0
+Step time:  1.2713634967803955
+time: 1590.0, running_time: 1.2903838157653809
+time: 1605.0
+Step time:  1.3581900596618652
+time: 1605.0, running_time: 1.3774745464324951
+time: 1620.0
+Step time:  1.1987230777740479
+time: 1620.0, running_time: 1.2190139293670654
+time: 1635.0
+Step time:  4.348558187484741
+time: 1635.0, running_time: 4.369570255279541
+time: 1650.0
+Step time:  1.3035480976104736
+time: 1650.0, running_time: 1.323592185974121
+time: 1665.0
+Step time:  1.2765393257141113
+time: 1665.0, running_time: 1.296893835067749
+time: 1680.0
+Step time:  1.6615779399871826
+time: 1680.0, running_time: 1.687424898147583
+time: 1695.0
+Step time:  1.436844825744629
+time: 1695.0, running_time: 1.4579918384552002
+time: 1710.0
+Step time:  1.6642861366271973
+time: 1710.0, running_time: 1.692568302154541
+time: 1725.0
+Step time:  1.6723880767822266
+time: 1725.0, running_time: 1.701157808303833
+time: 1740.0
+Step time:  1.637028455734253
+time: 1740.0, running_time: 1.6614739894866943
+time: 1755.0
+Step time:  1.660965919494629
+time: 1755.0, running_time: 1.6868648529052734
+time: 1770.0
+Step time:  1.669086217880249
+time: 1770.0, running_time: 1.6945676803588867
+time: 1785.0
+Step time:  1.6436238288879395
+time: 1785.0, running_time: 1.668962001800537
+time: 1800.0
+Step time:  1.7214529514312744
+time: 1800.0, running_time: 1.7459132671356201
+time: 1815.0
+Step time:  1.7066004276275635
+time: 1815.0, running_time: 1.7337079048156738
+time: 1830.0
+Step time:  6.162037372589111
+time: 1830.0, running_time: 6.186620235443115
+time: 1845.0
+Step time:  1.7193350791931152
+time: 1845.0, running_time: 1.747490644454956
+time: 1860.0
+Step time:  1.6970014572143555
+time: 1860.0, running_time: 1.7254202365875244
+time: 1875.0
+Step time:  1.742157220840454
+time: 1875.0, running_time: 1.7680160999298096
+time: 1890.0
+Step time:  1.367931842803955
+time: 1890.0, running_time: 1.3917076587677002
+time: 1905.0
+Step time:  1.315338373184204
+time: 1905.0, running_time: 1.3381259441375732
+time: 1920.0
+Step time:  1.195228099822998
+time: 1920.0, running_time: 1.2196295261383057
+time: 1935.0
+Step time:  1.3463890552520752
+time: 1935.0, running_time: 1.366410255432129
+time: 1950.0
+Step time:  1.2370917797088623
+time: 1950.0, running_time: 1.2571866512298584
+time: 1965.0
+Step time:  1.4015114307403564
+time: 1965.0, running_time: 1.4212336540222168
+time: 1980.0
+Step time:  1.4119603633880615
+time: 1980.0, running_time: 1.4316291809082031
+time: 1995.0
+Step time:  1.341383695602417
+time: 1995.0, running_time: 1.3613853454589844
+time: 2010.0
+Step time:  1.4357147216796875
+time: 2010.0, running_time: 1.455359935760498
+time: 2025.0
+Step time:  1.2594096660614014
+time: 2025.0, running_time: 1.279411792755127
+time: 2040.0
+Step time:  1.3429505825042725
+time: 2040.0, running_time: 1.3630714416503906
+time: 2055.0
+Step time:  5.37428879737854
+time: 2055.0, running_time: 5.3961663246154785
+time: 2070.0
+Step time:  1.3053476810455322
+time: 2070.0, running_time: 1.325547695159912
+time: 2085.0
+Step time:  1.3862807750701904
+time: 2085.0, running_time: 1.4070346355438232
+time: 2100.0
+Step time:  1.4300377368927002
+time: 2100.0, running_time: 1.4501500129699707
+time: 2115.0
+Step time:  1.3378689289093018
+time: 2115.0, running_time: 1.3572492599487305
+time: 2130.0
+Step time:  1.3449969291687012
+time: 2130.0, running_time: 1.3653171062469482
+time: 2145.0
+Step time:  1.3807055950164795
+time: 2145.0, running_time: 1.4012303352355957
+time: 2160.0
+Step time:  1.3832435607910156
+time: 2160.0, running_time: 1.4042274951934814
+time: 2175.0
+Step time:  1.287703514099121
+time: 2175.0, running_time: 1.3077173233032227
+time: 2190.0
+Step time:  1.4593427181243896
+time: 2190.0, running_time: 1.4792349338531494
+time: 2205.0
+Step time:  1.4404489994049072
+time: 2205.0, running_time: 1.4612395763397217
+time: 2220.0
+Step time:  1.5603001117706299
+time: 2220.0, running_time: 1.5823256969451904
+time: 2235.0
+Step time:  1.4173791408538818
+time: 2235.0, running_time: 1.437100887298584
+time: 2250.0
+Step time:  1.299713134765625
+time: 2250.0, running_time: 1.3242573738098145
+time: 2265.0
+Step time:  1.2655198574066162
+time: 2265.0, running_time: 1.2850847244262695
+time: 2280.0
+Step time:  1.4457831382751465
+time: 2280.0, running_time: 1.4713916778564453
+time: 2295.0
+Step time:  1.4990909099578857
+time: 2295.0, running_time: 1.5192339420318604
+time: 2310.0
+Step time:  6.07440972328186
+time: 2310.0, running_time: 6.094577312469482
+time: 2325.0
+Step time:  1.4160690307617188
+time: 2325.0, running_time: 1.436821460723877
+time: 2340.0
+Step time:  1.4518241882324219
+time: 2340.0, running_time: 1.4728665351867676
+time: 2355.0
+Step time:  1.4382333755493164
+time: 2355.0, running_time: 1.45973801612854
+time: 2370.0
+Step time:  1.4715654850006104
+time: 2370.0, running_time: 1.491565465927124
+time: 2385.0
+Step time:  1.356889009475708
+time: 2385.0, running_time: 1.3775081634521484
+time: 2400.0
+Step time:  1.3890430927276611
+time: 2400.0, running_time: 1.4093377590179443
+time: 2415.0
+Step time:  1.5204825401306152
+time: 2415.0, running_time: 1.541264295578003
+time: 2430.0
+Step time:  1.4658071994781494
+time: 2430.0, running_time: 1.4888403415679932
+time: 2445.0
+Step time:  1.5335793495178223
+time: 2445.0, running_time: 1.55401611328125
+time: 2460.0
+Step time:  1.5700573921203613
+time: 2460.0, running_time: 1.590874195098877
+time: 2475.0
+Step time:  1.3889915943145752
+time: 2475.0, running_time: 1.4091978073120117
+time: 2490.0
+Step time:  1.7618298530578613
+time: 2490.0, running_time: 1.7824938297271729
+time: 2505.0
+Step time:  1.464059591293335
+time: 2505.0, running_time: 1.483687400817871
+time: 2520.0
+Step time:  1.3167686462402344
+time: 2520.0, running_time: 1.338402271270752
+time: 2535.0
+Step time:  1.4633591175079346
+time: 2535.0, running_time: 1.4831585884094238
+time: 2550.0
+Step time:  1.3957343101501465
+time: 2550.0, running_time: 1.4198694229125977
+time: 2565.0
+Step time:  1.4282267093658447
+time: 2565.0, running_time: 1.4483416080474854
+time: 2580.0
+Step time:  6.767600774765015
+time: 2580.0, running_time: 6.789623260498047
+time: 2595.0
+Step time:  1.7740685939788818
+time: 2595.0, running_time: 1.7991814613342285
+time: 2610.0
+Step time:  1.9912807941436768
+time: 2610.0, running_time: 2.0191900730133057
+time: 2625.0
+Step time:  2.0291948318481445
+time: 2625.0, running_time: 2.054039478302002
+time: 2640.0
+Step time:  1.9509367942810059
+time: 2640.0, running_time: 1.9746887683868408
+time: 2655.0
+Step time:  1.955397129058838
+time: 2655.0, running_time: 1.9784047603607178
+time: 2670.0
+Step time:  1.865882158279419
+time: 2670.0, running_time: 1.8920295238494873
+time: 2685.0
+Step time:  1.9326164722442627
+time: 2685.0, running_time: 1.9581570625305176
+time: 2700.0
+Step time:  1.9598872661590576
+time: 2700.0, running_time: 1.985914707183838
+time: 2715.0
+Step time:  1.968832015991211
+time: 2715.0, running_time: 1.994201421737671
+time: 2730.0
+Step time:  1.985119342803955
+time: 2730.0, running_time: 2.009099245071411
+time: 2745.0
+Step time:  1.92453932762146
+time: 2745.0, running_time: 1.95155930519104
+time: 2760.0
+Step time:  1.8337068557739258
+time: 2760.0, running_time: 1.8597874641418457
+time: 2775.0
+Step time:  1.4732491970062256
+time: 2775.0, running_time: 1.493828535079956
+time: 2790.0
+Step time:  1.5957419872283936
+time: 2790.0, running_time: 1.617480754852295
+time: 2805.0
+Step time:  1.519364356994629
+time: 2805.0, running_time: 1.5398337841033936
+time: 2820.0
+Step time:  1.608159065246582
+time: 2820.0, running_time: 1.6284794807434082
+time: 2835.0
+Step time:  1.5798852443695068
+time: 2835.0, running_time: 1.5996825695037842
+time: 2850.0
+Step time:  1.4855537414550781
+time: 2850.0, running_time: 1.5069236755371094
+time: 2865.0
+Step time:  1.6434087753295898
+time: 2865.0, running_time: 1.66414213180542
+time: 2880.0
+Step time:  1.5443460941314697
+time: 2880.0, running_time: 1.5665216445922852
+time: 2895.0
+Step time:  7.205841541290283
+time: 2895.0, running_time: 7.22840142250061
+time: 2910.0
+Step time:  1.5901803970336914
+time: 2910.0, running_time: 1.6107418537139893
+time: 2925.0
+Step time:  1.5813801288604736
+time: 2925.0, running_time: 1.6023178100585938
+time: 2940.0
+Step time:  1.6335091590881348
+time: 2940.0, running_time: 1.653444528579712
+time: 2955.0
+Step time:  1.6450550556182861
+time: 2955.0, running_time: 1.6650044918060303
+time: 2970.0
+Step time:  1.5972673892974854
+time: 2970.0, running_time: 1.6221177577972412
+time: 2985.0
+Step time:  1.6123723983764648
+time: 2985.0, running_time: 1.6350696086883545
+time: 3000.0
+Step time:  1.6066298484802246
+time: 3000.0, running_time: 1.6255064010620117
+time: 3015.0
+Step time:  1.7671191692352295
+time: 3015.0, running_time: 1.7864608764648438
+time: 3030.0
+Step time:  1.6040027141571045
+time: 3030.0, running_time: 1.6240899562835693
+time: 3045.0
+Step time:  1.6841561794281006
+time: 3045.0, running_time: 1.704502820968628
+time: 3060.0
+Step time:  1.8359181880950928
+time: 3060.0, running_time: 1.8652009963989258
+time: 3075.0
+Step time:  1.701246738433838
+time: 3075.0, running_time: 1.724390983581543
+time: 3090.0
+Step time:  1.9423010349273682
+time: 3090.0, running_time: 1.962203025817871
+time: 3105.0
+Step time:  1.97835111618042
+time: 3105.0, running_time: 2.005788803100586
+time: 3120.0
+Step time:  1.8431673049926758
+time: 3120.0, running_time: 1.8729150295257568
+time: 3135.0
+Step time:  1.8459293842315674
+time: 3135.0, running_time: 1.871457815170288
+time: 3150.0
+Step time:  1.7992351055145264
+time: 3150.0, running_time: 1.8243281841278076
+time: 3165.0
+Step time:  1.8682632446289062
+time: 3165.0, running_time: 1.8897035121917725
+time: 3180.0
+Step time:  1.9619464874267578
+time: 3180.0, running_time: 1.9890644550323486
+time: 3195.0
+Step time:  1.8834302425384521
+time: 3195.0, running_time: 1.9118335247039795
+time: 3210.0
+Step time:  1.9510600566864014
+time: 3210.0, running_time: 1.976463794708252
+time: 3225.0
+Step time:  1.9474844932556152
+time: 3225.0, running_time: 1.9688425064086914
+time: 3240.0
+Step time:  8.932624578475952
+time: 3240.0, running_time: 8.952537298202515
+time: 3255.0
+Step time:  2.1903669834136963
+time: 3255.0, running_time: 2.218952178955078
+time: 3270.0
+Step time:  2.2303593158721924
+time: 3270.0, running_time: 2.2585761547088623
+time: 3285.0
+Step time:  2.030102252960205
+time: 3285.0, running_time: 2.052983045578003
+time: 3300.0
+Step time:  1.8793368339538574
+time: 3300.0, running_time: 1.9035077095031738
+time: 3315.0
+Step time:  2.006484270095825
+time: 3315.0, running_time: 2.0343539714813232
+time: 3330.0
+Step time:  2.0376927852630615
+time: 3330.0, running_time: 2.0595779418945312
+time: 3345.0
+Step time:  1.6902854442596436
+time: 3345.0, running_time: 1.7201142311096191
+time: 3360.0
+Step time:  1.9083740711212158
+time: 3360.0, running_time: 1.9277615547180176
+time: 3375.0
+Step time:  2.008533000946045
+time: 3375.0, running_time: 2.028292417526245
+time: 3390.0
+Step time:  2.2575316429138184
+time: 3390.0, running_time: 2.284696578979492
+time: 3405.0
+Step time:  2.2575371265411377
+time: 3405.0, running_time: 2.2828938961029053
+time: 3420.0
+Step time:  2.1983840465545654
+time: 3420.0, running_time: 2.2227656841278076
+time: 3435.0
+Step time:  2.1807937622070312
+time: 3435.0, running_time: 2.204988479614258
+time: 3450.0
+Step time:  2.235051155090332
+time: 3450.0, running_time: 2.260530710220337
+time: 3465.0
+Step time:  2.2770774364471436
+time: 3465.0, running_time: 2.3024346828460693
+time: 3480.0
+Step time:  2.313082456588745
+time: 3480.0, running_time: 2.341063976287842
+time: 3495.0
+Step time:  2.297320604324341
+time: 3495.0, running_time: 2.326620101928711
+time: 3510.0
+Step time:  2.256730079650879
+time: 3510.0, running_time: 2.2835500240325928
+time: 3525.0
+Step time:  2.2334396839141846
+time: 3525.0, running_time: 2.2625606060028076
+time: 3540.0
+Step time:  2.3025691509246826
+time: 3540.0, running_time: 2.330566167831421
+time: 3555.0
+Step time:  2.2649343013763428
+time: 3555.0, running_time: 2.289273738861084
+time: 3570.0
+Step time:  2.2727010250091553
+time: 3570.0, running_time: 2.2986485958099365
+time: 3585.0
+Step time:  2.287759780883789
+time: 3585.0, running_time: 2.3138818740844727
+start logging.......................
+before
+end
+before
+Batch log for inter  0
+end
+before join
+Batch log for inter  100
+end join
+============== cityflow process end ===============
+reset_env_time:  1.2159936428070068
+running_time:  403.3050026893616
+log_time:  27.75278949737549
+generator_wrapper end
+==============  make samples =============
+generator_0
+Load data for system in  generator_0
+make reward for inter 0 in folder generator_0
+make reward for inter 100 in folder generator_0
+==============  update network =============
+Number of agents:  1
+Model: "model_2"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 196, 32)]            0         []                            
+                                                                                                  
+ shared_encoder_1 (Dense)    (None, 196, 64)              2112      ['feature[0][0]']             
+                                                                                                  
+ shared_encoder_2 (Dense)    (None, 196, 64)              4160      ['shared_encoder_1[0][0]']    
+                                                                                                  
+ adapter_down (Dense)        (None, 196, 16)              1040      ['shared_encoder_2[0][0]']    
+                                                                                                  
+ adapter_up (Dense)          (None, 196, 64)              1088      ['adapter_down[0][0]']        
+                                                                                                  
+ adapter_residual (Add)      (None, 196, 64)              0         ['shared_encoder_2[0][0]',    
+                                                                     'adapter_up[0][0]']          
+                                                                                                  
+ meta_context (Dense)        (None, 196, 48)              3120      ['adapter_residual[0][0]']    
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 196, 5, 196)]        0         []                            
+ er)                                                                                              
+                                                                                                  
+ repeat_vector3d_2 (RepeatV  (None, 196, 196, 48)         0         ['meta_context[0][0]']        
+ ector3D)                                                                                         
+                                                                                                  
+ lambda_4 (Lambda)           (None, 196, 5, 48)           0         ['adjacency_matrix[0][0]',    
+                                                                     'repeat_vector3d_2[0][0]']   
+                                                                                                  
+ neighbor_agg (Dense)        (None, 196, 5, 48)           2352      ['lambda_4[0][0]']            
+                                                                                                  
+ avg_neighbor (Lambda)       (None, 196, 48)              0         ['neighbor_agg[0][0]']        
+                                                                                                  
+ concatenate_2 (Concatenate  (None, 196, 96)              0         ['meta_context[0][0]',        
+ )                                                                   'avg_neighbor[0][0]']        
+                                                                                                  
+ fusion_gate (Dense)         (None, 196, 48)              4656      ['concatenate_2[0][0]']       
+                                                                                                  
+ lambda_5 (Lambda)           (None, 196, 48)              0         ['fusion_gate[0][0]']         
+                                                                                                  
+ multiply_4 (Multiply)       (None, 196, 48)              0         ['fusion_gate[0][0]',         
+                                                                     'meta_context[0][0]']        
+                                                                                                  
+ multiply_5 (Multiply)       (None, 196, 48)              0         ['lambda_5[0][0]',            
+                                                                     'avg_neighbor[0][0]']        
+                                                                                                  
+ gated_fusion (Add)          (None, 196, 48)              0         ['multiply_4[0][0]',          
+                                                                     'multiply_5[0][0]']          
+                                                                                                  
+ hidden_layer (Dense)        (None, 196, 32)              1568      ['gated_fusion[0][0]']        
+                                                                                                  
+ action_layer (Dense)        (None, 196, 4)               132       ['hidden_layer[0][0]']        
+                                                                                                  
+==================================================================================================
+Total params: 20228 (79.02 KB)
+Trainable params: 20228 (79.02 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Model: "model_3"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 196, 32)]            0         []                            
+                                                                                                  
+ shared_encoder_1 (Dense)    (None, 196, 64)              2112      ['feature[0][0]']             
+                                                                                                  
+ shared_encoder_2 (Dense)    (None, 196, 64)              4160      ['shared_encoder_1[0][0]']    
+                                                                                                  
+ adapter_down (Dense)        (None, 196, 16)              1040      ['shared_encoder_2[0][0]']    
+                                                                                                  
+ adapter_up (Dense)          (None, 196, 64)              1088      ['adapter_down[0][0]']        
+                                                                                                  
+ adapter_residual (Add)      (None, 196, 64)              0         ['shared_encoder_2[0][0]',    
+                                                                     'adapter_up[0][0]']          
+                                                                                                  
+ meta_context (Dense)        (None, 196, 48)              3120      ['adapter_residual[0][0]']    
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 196, 5, 196)]        0         []                            
+ er)                                                                                              
+                                                                                                  
+ repeat_vector3d_3 (RepeatV  (None, 196, 196, 48)         0         ['meta_context[0][0]']        
+ ector3D)                                                                                         
+                                                                                                  
+ lambda_6 (Lambda)           (None, 196, 5, 48)           0         ['adjacency_matrix[0][0]',    
+                                                                     'repeat_vector3d_3[0][0]']   
+                                                                                                  
+ neighbor_agg (Dense)        (None, 196, 5, 48)           2352      ['lambda_6[0][0]']            
+                                                                                                  
+ avg_neighbor (Lambda)       (None, 196, 48)              0         ['neighbor_agg[0][0]']        
+                                                                                                  
+ concatenate_3 (Concatenate  (None, 196, 96)              0         ['meta_context[0][0]',        
+ )                                                                   'avg_neighbor[0][0]']        
+                                                                                                  
+ fusion_gate (Dense)         (None, 196, 48)              4656      ['concatenate_3[0][0]']       
+                                                                                                  
+ lambda_7 (Lambda)           (None, 196, 48)              0         ['fusion_gate[0][0]']         
+                                                                                                  
+ multiply_6 (Multiply)       (None, 196, 48)              0         ['fusion_gate[0][0]',         
+                                                                     'meta_context[0][0]']        
+                                                                                                  
+ multiply_7 (Multiply)       (None, 196, 48)              0         ['lambda_7[0][0]',            
+                                                                     'avg_neighbor[0][0]']        
+                                                                                                  
+ gated_fusion (Add)          (None, 196, 48)              0         ['multiply_6[0][0]',          
+                                                                     'multiply_7[0][0]']          
+                                                                                                  
+ hidden_layer (Dense)        (None, 196, 32)              1568      ['gated_fusion[0][0]']        
+                                                                                                  
+ action_layer (Dense)        (None, 196, 4)               132       ['hidden_layer[0][0]']        
+                                                                                                  
+==================================================================================================
+Total params: 20228 (79.02 KB)
+Trainable params: 20228 (79.02 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Start load samples at 1768287141.7584918
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+load_sample for inter 0
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+load_sample for inter 100
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+update_network_for_agents 1
+update agent 0
+Epoch 1/100
+17/17 - 6s - loss: 0.0203 - val_loss: 0.0184 - 6s/epoch - 382ms/step
+Epoch 2/100
+17/17 - 4s - loss: 0.0188 - val_loss: 0.0181 - 4s/epoch - 231ms/step
+Epoch 3/100
+17/17 - 4s - loss: 0.0185 - val_loss: 0.0179 - 4s/epoch - 230ms/step
+Epoch 4/100
+17/17 - 4s - loss: 0.0184 - val_loss: 0.0179 - 4s/epoch - 233ms/step
+Epoch 5/100
+17/17 - 5s - loss: 0.0183 - val_loss: 0.0179 - 5s/epoch - 323ms/step
+Epoch 6/100
+17/17 - 6s - loss: 0.0183 - val_loss: 0.0179 - 6s/epoch - 347ms/step
+Epoch 7/100
+17/17 - 6s - loss: 0.0182 - val_loss: 0.0179 - 6s/epoch - 363ms/step
+Epoch 8/100
+17/17 - 6s - loss: 0.0182 - val_loss: 0.0179 - 6s/epoch - 342ms/step
+Epoch 9/100
+17/17 - 6s - loss: 0.0182 - val_loss: 0.0179 - 6s/epoch - 351ms/step
+Epoch 10/100
+17/17 - 6s - loss: 0.0181 - val_loss: 0.0179 - 6s/epoch - 357ms/step
+Epoch 11/100
+17/17 - 6s - loss: 0.0181 - val_loss: 0.0179 - 6s/epoch - 342ms/step
+Epoch 12/100
+17/17 - 6s - loss: 0.0181 - val_loss: 0.0179 - 6s/epoch - 345ms/step
+Epoch 13/100
+17/17 - 6s - loss: 0.0180 - val_loss: 0.0179 - 6s/epoch - 324ms/step
+Epoch 14/100
+17/17 - 6s - loss: 0.0180 - val_loss: 0.0179 - 6s/epoch - 326ms/step
+Epoch 15/100
+17/17 - 6s - loss: 0.0180 - val_loss: 0.0179 - 6s/epoch - 328ms/step
+Epoch 16/100
+17/17 - 6s - loss: 0.0179 - val_loss: 0.0179 - 6s/epoch - 342ms/step
+Epoch 17/100
+17/17 - 5s - loss: 0.0179 - val_loss: 0.0179 - 5s/epoch - 322ms/step
+Epoch 18/100
+17/17 - 5s - loss: 0.0179 - val_loss: 0.0180 - 5s/epoch - 309ms/step
+/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/site-packages/keras/src/engine/training.py:3000: UserWarning: You are saving your model as an HDF5 file via `model.save()`. This file format is considered legacy. We recommend using instead the native Keras format, e.g. `model.save('my_model.keras')`.
+  saving_api.save_model(
+updater_wrapper end
+==============  test evaluation =============
+Model: "model_4"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 196, 32)]            0         []                            
+                                                                                                  
+ shared_encoder_1 (Dense)    (None, 196, 64)              2112      ['feature[0][0]']             
+                                                                                                  
+ shared_encoder_2 (Dense)    (None, 196, 64)              4160      ['shared_encoder_1[0][0]']    
+                                                                                                  
+ adapter_down (Dense)        (None, 196, 16)              1040      ['shared_encoder_2[0][0]']    
+                                                                                                  
+ adapter_up (Dense)          (None, 196, 64)              1088      ['adapter_down[0][0]']        
+                                                                                                  
+ adapter_residual (Add)      (None, 196, 64)              0         ['shared_encoder_2[0][0]',    
+                                                                     'adapter_up[0][0]']          
+                                                                                                  
+ meta_context (Dense)        (None, 196, 48)              3120      ['adapter_residual[0][0]']    
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 196, 5, 196)]        0         []                            
+ er)                                                                                              
+                                                                                                  
+ repeat_vector3d_4 (RepeatV  (None, 196, 196, 48)         0         ['meta_context[0][0]']        
+ ector3D)                                                                                         
+                                                                                                  
+ lambda_8 (Lambda)           (None, 196, 5, 48)           0         ['adjacency_matrix[0][0]',    
+                                                                     'repeat_vector3d_4[0][0]']   
+                                                                                                  
+ neighbor_agg (Dense)        (None, 196, 5, 48)           2352      ['lambda_8[0][0]']            
+                                                                                                  
+ avg_neighbor (Lambda)       (None, 196, 48)              0         ['neighbor_agg[0][0]']        
+                                                                                                  
+ concatenate_4 (Concatenate  (None, 196, 96)              0         ['meta_context[0][0]',        
+ )                                                                   'avg_neighbor[0][0]']        
+                                                                                                  
+ fusion_gate (Dense)         (None, 196, 48)              4656      ['concatenate_4[0][0]']       
+                                                                                                  
+ lambda_9 (Lambda)           (None, 196, 48)              0         ['fusion_gate[0][0]']         
+                                                                                                  
+ multiply_8 (Multiply)       (None, 196, 48)              0         ['fusion_gate[0][0]',         
+                                                                     'meta_context[0][0]']        
+                                                                                                  
+ multiply_9 (Multiply)       (None, 196, 48)              0         ['lambda_9[0][0]',            
+                                                                     'avg_neighbor[0][0]']        
+                                                                                                  
+ gated_fusion (Add)          (None, 196, 48)              0         ['multiply_8[0][0]',          
+                                                                     'multiply_9[0][0]']          
+                                                                                                  
+ hidden_layer (Dense)        (None, 196, 32)              1568      ['gated_fusion[0][0]']        
+                                                                                                  
+ action_layer (Dense)        (None, 196, 4)               132       ['hidden_layer[0][0]']        
+                                                                                                  
+==================================================================================================
+Total params: 20228 (79.02 KB)
+Trainable params: 20228 (79.02 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Model: "model_5"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 196, 32)]            0         []                            
+                                                                                                  
+ shared_encoder_1 (Dense)    (None, 196, 64)              2112      ['feature[0][0]']             
+                                                                                                  
+ shared_encoder_2 (Dense)    (None, 196, 64)              4160      ['shared_encoder_1[0][0]']    
+                                                                                                  
+ adapter_down (Dense)        (None, 196, 16)              1040      ['shared_encoder_2[0][0]']    
+                                                                                                  
+ adapter_up (Dense)          (None, 196, 64)              1088      ['adapter_down[0][0]']        
+                                                                                                  
+ adapter_residual (Add)      (None, 196, 64)              0         ['shared_encoder_2[0][0]',    
+                                                                     'adapter_up[0][0]']          
+                                                                                                  
+ meta_context (Dense)        (None, 196, 48)              3120      ['adapter_residual[0][0]']    
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 196, 5, 196)]        0         []                            
+ er)                                                                                              
+                                                                                                  
+ repeat_vector3d_5 (RepeatV  (None, 196, 196, 48)         0         ['meta_context[0][0]']        
+ ector3D)                                                                                         
+                                                                                                  
+ lambda_10 (Lambda)          (None, 196, 5, 48)           0         ['adjacency_matrix[0][0]',    
+                                                                     'repeat_vector3d_5[0][0]']   
+                                                                                                  
+ neighbor_agg (Dense)        (None, 196, 5, 48)           2352      ['lambda_10[0][0]']           
+                                                                                                  
+ avg_neighbor (Lambda)       (None, 196, 48)              0         ['neighbor_agg[0][0]']        
+                                                                                                  
+ concatenate_5 (Concatenate  (None, 196, 96)              0         ['meta_context[0][0]',        
+ )                                                                   'avg_neighbor[0][0]']        
+                                                                                                  
+ fusion_gate (Dense)         (None, 196, 48)              4656      ['concatenate_5[0][0]']       
+                                                                                                  
+ lambda_11 (Lambda)          (None, 196, 48)              0         ['fusion_gate[0][0]']         
+                                                                                                  
+ multiply_10 (Multiply)      (None, 196, 48)              0         ['fusion_gate[0][0]',         
+                                                                     'meta_context[0][0]']        
+                                                                                                  
+ multiply_11 (Multiply)      (None, 196, 48)              0         ['lambda_11[0][0]',           
+                                                                     'avg_neighbor[0][0]']        
+                                                                                                  
+ gated_fusion (Add)          (None, 196, 48)              0         ['multiply_10[0][0]',         
+                                                                     'multiply_11[0][0]']         
+                                                                                                  
+ hidden_layer (Dense)        (None, 196, 32)              1568      ['gated_fusion[0][0]']        
+                                                                                                  
+ action_layer (Dense)        (None, 196, 4)               132       ['hidden_layer[0][0]']        
+                                                                                                  
+==================================================================================================
+Total params: 20228 (79.02 KB)
+Trainable params: 20228 (79.02 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+succeed in loading model round_0_inter_0
+ ============= self.eng.reset() to be implemented ==========
+============== error occurs in model_test ============
+Generator time:  441.10761046409607
+Making samples time: 55.506853342056274
+update_network time: 173.87169337272644
+test_evaluation time: 3.8482866287231445
+round 0 ends, total_time: 674.335000038147
+round 1 starts
+==============  generator =============
+succeed in loading model round_0_inter_0
+succeed in loading model round_0_inter_0
+Create intersection agent time:  0.9582767486572266
+make generator
+ ============= self.eng.reset() to be implemented ==========
+time: 0.0
+Step time:  1.8243639469146729
+time: 0.0, running_time: 1.8676745891571045
+time: 15.0
+Step time:  1.1557531356811523
+time: 15.0, running_time: 1.1893107891082764
+time: 30.0
+Step time:  1.3734369277954102
+time: 30.0, running_time: 1.4003808498382568
+time: 45.0
+Step time:  1.4726829528808594
+time: 45.0, running_time: 1.5026788711547852
+time: 60.0
+Step time:  1.4620654582977295
+time: 60.0, running_time: 1.4966375827789307
+time: 75.0
+Step time:  1.5633165836334229
+time: 75.0, running_time: 1.636258840560913
+time: 90.0
+Step time:  1.4546971321105957
+time: 90.0, running_time: 1.4852454662322998
+time: 105.0
+Step time:  1.4884803295135498
+time: 105.0, running_time: 1.5466368198394775
+time: 120.0
+Step time:  1.6730873584747314
+time: 120.0, running_time: 1.703474521636963
+time: 135.0
+Step time:  1.394831657409668
+time: 135.0, running_time: 1.435892105102539
+time: 150.0
+Step time:  0.9445834159851074
+time: 150.0, running_time: 0.9752964973449707
+time: 165.0
+Step time:  1.0868914127349854
+time: 165.0, running_time: 1.1061184406280518
+time: 180.0
+Step time:  6.678619861602783
+time: 180.0, running_time: 6.702975511550903
+time: 195.0
+Step time:  1.0090622901916504
+time: 195.0, running_time: 1.03609299659729
+time: 210.0
+Step time:  1.0015764236450195
+time: 210.0, running_time: 1.02803635597229
+time: 225.0
+Step time:  0.9991779327392578
+time: 225.0, running_time: 1.0185682773590088
+time: 240.0
+Step time:  1.0550282001495361
+time: 240.0, running_time: 1.0847039222717285
+time: 255.0
+Step time:  0.9950008392333984
+time: 255.0, running_time: 1.0236947536468506
+time: 270.0
+Step time:  0.9703052043914795
+time: 270.0, running_time: 0.9905049800872803
+time: 285.0
+Step time:  1.0711698532104492
+time: 285.0, running_time: 1.0907034873962402
+time: 300.0
+Step time:  0.9646005630493164
+time: 300.0, running_time: 0.9909005165100098
+time: 315.0
+Step time:  0.9063827991485596
+time: 315.0, running_time: 0.9361977577209473
+time: 330.0
+Step time:  1.0586216449737549
+time: 330.0, running_time: 1.084935188293457
+time: 345.0
+Step time:  1.0491139888763428
+time: 345.0, running_time: 1.0774857997894287
+time: 360.0
+Step time:  0.9613077640533447
+time: 360.0, running_time: 0.9913475513458252
+time: 375.0
+Step time:  1.0370330810546875
+time: 375.0, running_time: 1.0676188468933105
+time: 390.0
+Step time:  1.09596848487854
+time: 390.0, running_time: 1.1183452606201172
+time: 405.0
+Step time:  1.0332973003387451
+time: 405.0, running_time: 1.0558364391326904
+time: 420.0
+Step time:  1.010122537612915
+time: 420.0, running_time: 1.0315725803375244
+time: 435.0
+Step time:  1.1857948303222656
+time: 435.0, running_time: 1.205888032913208
+time: 450.0
+Step time:  1.1188390254974365
+time: 450.0, running_time: 1.1430716514587402
+time: 465.0
+Step time:  1.1358575820922852
+time: 465.0, running_time: 1.1612458229064941
+time: 480.0
+Step time:  1.1559505462646484
+time: 480.0, running_time: 1.1804351806640625
+time: 495.0
+Step time:  0.8875250816345215
+time: 495.0, running_time: 0.9085304737091064
+time: 510.0
+Step time:  0.9646084308624268
+time: 510.0, running_time: 0.9903554916381836
+time: 525.0
+Step time:  1.166806936264038
+time: 525.0, running_time: 1.1879355907440186
+time: 540.0
+Step time:  1.2879881858825684
+time: 540.0, running_time: 1.3199760913848877
+time: 555.0
+Step time:  1.3116333484649658
+time: 555.0, running_time: 1.3377463817596436
+time: 570.0
+Step time:  1.056715488433838
+time: 570.0, running_time: 1.080916166305542
+time: 585.0
+Step time:  1.0832674503326416
+time: 585.0, running_time: 1.1030290126800537
+time: 600.0
+Step time:  1.2676477432250977
+time: 600.0, running_time: 1.307586669921875
+time: 615.0
+Step time:  1.1640095710754395
+time: 615.0, running_time: 1.1853106021881104
+time: 630.0
+Step time:  7.283003091812134
+time: 630.0, running_time: 7.3111772537231445
+time: 645.0
+Step time:  0.9362878799438477
+time: 645.0, running_time: 0.9560902118682861
+time: 660.0
+Step time:  1.2445225715637207
+time: 660.0, running_time: 1.2665200233459473
+time: 675.0
+Step time:  1.1842677593231201
+time: 675.0, running_time: 1.209057331085205
+time: 690.0
+Step time:  1.237870216369629
+time: 690.0, running_time: 1.2576498985290527
+time: 705.0
+Step time:  1.3242101669311523
+time: 705.0, running_time: 1.3547112941741943
+time: 720.0
+Step time:  1.3960621356964111
+time: 720.0, running_time: 1.4210166931152344
+time: 735.0
+Step time:  1.4053480625152588
+time: 735.0, running_time: 1.4309492111206055
+time: 750.0
+Step time:  1.4750289916992188
+time: 750.0, running_time: 1.500058889389038
+time: 765.0
+Step time:  1.1825037002563477
+time: 765.0, running_time: 1.209282398223877
+time: 780.0
+Step time:  1.3964576721191406
+time: 780.0, running_time: 1.426220178604126
+time: 795.0
+Step time:  1.4310023784637451
+time: 795.0, running_time: 1.461350917816162
+time: 810.0
+Step time:  1.3923656940460205
+time: 810.0, running_time: 1.417726993560791
+time: 825.0
+Step time:  1.38547945022583
+time: 825.0, running_time: 1.4113759994506836
+time: 840.0
+Step time:  1.39455246925354
+time: 840.0, running_time: 1.4150066375732422
+time: 855.0
+Step time:  1.4586901664733887
+time: 855.0, running_time: 1.4856574535369873
+time: 870.0
+Step time:  1.4530720710754395
+time: 870.0, running_time: 1.4835724830627441
+time: 885.0
+Step time:  1.218839406967163
+time: 885.0, running_time: 1.2447423934936523
+time: 900.0
+Step time:  1.4501445293426514
+time: 900.0, running_time: 1.4775896072387695
+time: 915.0
+Step time:  1.336099624633789
+time: 915.0, running_time: 1.3626670837402344
+time: 930.0
+Step time:  1.4942448139190674
+time: 930.0, running_time: 1.5195317268371582
+time: 945.0
+Step time:  1.5021517276763916
+time: 945.0, running_time: 1.5309922695159912
+time: 960.0
+Step time:  1.5117864608764648
+time: 960.0, running_time: 1.537384033203125
+time: 975.0
+Step time:  1.3311734199523926
+time: 975.0, running_time: 1.3542053699493408
+time: 990.0
+Step time:  0.9803826808929443
+time: 990.0, running_time: 1.0023391246795654
+time: 1005.0
+Step time:  1.2555055618286133
+time: 1005.0, running_time: 1.282663345336914
+time: 1020.0
+Step time:  1.3337275981903076
+time: 1020.0, running_time: 1.3616611957550049
+time: 1035.0
+Step time:  1.4145076274871826
+time: 1035.0, running_time: 1.4348225593566895
+time: 1050.0
+Step time:  1.2366626262664795
+time: 1050.0, running_time: 1.2628371715545654
+time: 1065.0
+Step time:  1.3968596458435059
+time: 1065.0, running_time: 1.4217712879180908
+time: 1080.0
+Step time:  1.2872779369354248
+time: 1080.0, running_time: 1.3129737377166748
+time: 1095.0
+Step time:  1.1989893913269043
+time: 1095.0, running_time: 1.219374418258667
+time: 1110.0
+Step time:  1.4394803047180176
+time: 1110.0, running_time: 1.4599189758300781
+time: 1125.0
+Step time:  8.836275100708008
+time: 1125.0, running_time: 8.861359357833862
+time: 1140.0
+Step time:  1.5706541538238525
+time: 1140.0, running_time: 1.5981454849243164
+time: 1155.0
+Step time:  1.363264560699463
+time: 1155.0, running_time: 1.3912084102630615
+time: 1170.0
+Step time:  1.2775444984436035
+time: 1170.0, running_time: 1.2983825206756592
+time: 1185.0
+Step time:  1.3764779567718506
+time: 1185.0, running_time: 1.4039254188537598
+time: 1200.0
+Step time:  1.3585357666015625
+time: 1200.0, running_time: 1.3865337371826172
+time: 1215.0
+Step time:  1.371295690536499
+time: 1215.0, running_time: 1.399895191192627
+time: 1230.0
+Step time:  1.2312564849853516
+time: 1230.0, running_time: 1.2518973350524902
+time: 1245.0
+Step time:  1.420743465423584
+time: 1245.0, running_time: 1.4408764839172363
+time: 1260.0
+Step time:  1.3214006423950195
+time: 1260.0, running_time: 1.349255084991455
+time: 1275.0
+Step time:  1.3438773155212402
+time: 1275.0, running_time: 1.371690034866333
+time: 1290.0
+Step time:  1.4197146892547607
+time: 1290.0, running_time: 1.4393489360809326
+time: 1305.0
+Step time:  1.3946375846862793
+time: 1305.0, running_time: 1.415210247039795
+time: 1320.0
+Step time:  1.403869867324829
+time: 1320.0, running_time: 1.4311039447784424
+time: 1335.0
+Step time:  1.2526612281799316
+time: 1335.0, running_time: 1.2753074169158936
+time: 1350.0
+Step time:  1.472785472869873
+time: 1350.0, running_time: 1.5009171962738037
+time: 1365.0
+Step time:  1.503282070159912
+time: 1365.0, running_time: 1.5295562744140625
+time: 1380.0
+Step time:  1.475748062133789
+time: 1380.0, running_time: 1.4983160495758057
+time: 1395.0
+Step time:  1.472346544265747
+time: 1395.0, running_time: 1.4915502071380615
+time: 1410.0
+Step time:  1.2951807975769043
+time: 1410.0, running_time: 1.32157564163208
+time: 1425.0
+Step time:  1.2411978244781494
+time: 1425.0, running_time: 1.2612192630767822
+time: 1440.0
+Step time:  1.1587865352630615
+time: 1440.0, running_time: 1.1796000003814697
+time: 1455.0
+Step time:  1.5109097957611084
+time: 1455.0, running_time: 1.5319633483886719
+time: 1470.0
+Step time:  1.4396839141845703
+time: 1470.0, running_time: 1.460270643234253
+time: 1485.0
+Step time:  1.3751356601715088
+time: 1485.0, running_time: 1.399582862854004
+time: 1500.0
+Step time:  1.302490234375
+time: 1500.0, running_time: 1.3259379863739014
+time: 1515.0
+Step time:  1.4365103244781494
+time: 1515.0, running_time: 1.4573853015899658
+time: 1530.0
+Step time:  1.6444289684295654
+time: 1530.0, running_time: 1.6652612686157227
+time: 1545.0
+Step time:  1.3627724647521973
+time: 1545.0, running_time: 1.383354902267456
+time: 1560.0
+Step time:  1.466998815536499
+time: 1560.0, running_time: 1.494091272354126
+time: 1575.0
+Step time:  1.3625333309173584
+time: 1575.0, running_time: 1.3832268714904785
+time: 1590.0
+Step time:  1.6006360054016113
+time: 1590.0, running_time: 1.6290974617004395
+time: 1605.0
+Step time:  1.5180597305297852
+time: 1605.0, running_time: 1.5464363098144531
+time: 1620.0
+Step time:  1.3402149677276611
+time: 1620.0, running_time: 1.365281343460083
+time: 1635.0
+Step time:  1.4317054748535156
+time: 1635.0, running_time: 1.4523766040802002
+time: 1650.0
+Step time:  1.425633430480957
+time: 1650.0, running_time: 1.4464483261108398
+time: 1665.0
+Step time:  1.395538091659546
+time: 1665.0, running_time: 1.4234135150909424
+time: 1680.0
+Step time:  10.29154634475708
+time: 1680.0, running_time: 10.318876266479492
+time: 1695.0
+Step time:  1.6051523685455322
+time: 1695.0, running_time: 1.6250391006469727
+time: 1710.0
+Step time:  1.757810354232788
+time: 1710.0, running_time: 1.7812678813934326
+time: 1725.0
+Step time:  1.6929044723510742
+time: 1725.0, running_time: 1.7159287929534912
+time: 1740.0
+Step time:  1.6036810874938965
+time: 1740.0, running_time: 1.6322176456451416
+time: 1755.0
+Step time:  1.9048397541046143
+time: 1755.0, running_time: 1.9347777366638184
+time: 1770.0
+Step time:  1.8480520248413086
+time: 1770.0, running_time: 1.8782942295074463
+time: 1785.0
+Step time:  1.857435703277588
+time: 1785.0, running_time: 1.8871936798095703
+time: 1800.0
+Step time:  1.831533670425415
+time: 1800.0, running_time: 1.858259677886963
+time: 1815.0
+Step time:  1.7099699974060059
+time: 1815.0, running_time: 1.7308690547943115
+time: 1830.0
+Step time:  1.9828150272369385
+time: 1830.0, running_time: 2.010984420776367
+time: 1845.0
+Step time:  2.014681100845337
+time: 1845.0, running_time: 2.0386509895324707
+time: 1860.0
+Step time:  1.8324730396270752
+time: 1860.0, running_time: 1.8634507656097412
+time: 1875.0
+Step time:  1.939446210861206
+time: 1875.0, running_time: 1.9687223434448242
+time: 1890.0
+Step time:  1.9500739574432373
+time: 1890.0, running_time: 1.9789578914642334
+time: 1905.0
+Step time:  1.7925870418548584
+time: 1905.0, running_time: 1.819511890411377
+time: 1920.0
+Step time:  1.8543524742126465
+time: 1920.0, running_time: 1.8801579475402832
+time: 1935.0
+Step time:  1.8135149478912354
+time: 1935.0, running_time: 1.8404901027679443
+time: 1950.0
+Step time:  1.8198468685150146
+time: 1950.0, running_time: 1.8478102684020996
+time: 1965.0
+Step time:  1.8369243144989014
+time: 1965.0, running_time: 1.8648173809051514
+time: 1980.0
+Step time:  1.7595150470733643
+time: 1980.0, running_time: 1.7895622253417969
+time: 1995.0
+Step time:  1.8823370933532715
+time: 1995.0, running_time: 1.9097564220428467
+time: 2010.0
+Step time:  1.9219050407409668
+time: 2010.0, running_time: 1.9494171142578125
+time: 2025.0
+Step time:  1.9086103439331055
+time: 2025.0, running_time: 1.9362149238586426
+time: 2040.0
+Step time:  1.9162979125976562
+time: 2040.0, running_time: 1.945943832397461
+time: 2055.0
+Step time:  1.875788927078247
+time: 2055.0, running_time: 1.9045469760894775
+time: 2070.0
+Step time:  1.4843692779541016
+time: 2070.0, running_time: 1.5052638053894043
+time: 2085.0
+Step time:  1.467517614364624
+time: 2085.0, running_time: 1.4890110492706299
+time: 2100.0
+Step time:  1.4231982231140137
+time: 2100.0, running_time: 1.4438540935516357
+time: 2115.0
+Step time:  1.4779555797576904
+time: 2115.0, running_time: 1.5026566982269287
+time: 2130.0
+Step time:  1.689427375793457
+time: 2130.0, running_time: 1.717756986618042
+time: 2145.0
+Step time:  1.7231619358062744
+time: 2145.0, running_time: 1.7448890209197998
+time: 2160.0
+Step time:  1.5580673217773438
+time: 2160.0, running_time: 1.5784950256347656
+time: 2175.0
+Step time:  1.7756409645080566
+time: 2175.0, running_time: 1.8001432418823242
+time: 2190.0
+Step time:  1.7921981811523438
+time: 2190.0, running_time: 1.8191843032836914
+time: 2205.0
+Step time:  1.6751432418823242
+time: 2205.0, running_time: 1.7030179500579834
+time: 2220.0
+Step time:  1.6077196598052979
+time: 2220.0, running_time: 1.629486083984375
+time: 2235.0
+Step time:  1.5586531162261963
+time: 2235.0, running_time: 1.5792584419250488
+time: 2250.0
+Step time:  1.5873699188232422
+time: 2250.0, running_time: 1.612304449081421
+time: 2265.0
+Step time:  1.7244553565979004
+time: 2265.0, running_time: 1.7498211860656738
+time: 2280.0
+Step time:  1.5742859840393066
+time: 2280.0, running_time: 1.594146966934204
+time: 2295.0
+Step time:  1.5483694076538086
+time: 2295.0, running_time: 1.5741558074951172
+time: 2310.0
+Step time:  11.574107646942139
+time: 2310.0, running_time: 11.594905614852905
+time: 2325.0
+Step time:  1.640190839767456
+time: 2325.0, running_time: 1.6612303256988525
+time: 2340.0
+Step time:  1.7899835109710693
+time: 2340.0, running_time: 1.819713830947876
+time: 2355.0
+Step time:  1.781156301498413
+time: 2355.0, running_time: 1.8020622730255127
+time: 2370.0
+Step time:  1.6926233768463135
+time: 2370.0, running_time: 1.712881326675415
+time: 2385.0
+Step time:  1.7142932415008545
+time: 2385.0, running_time: 1.7414021492004395
+time: 2400.0
+Step time:  1.7421705722808838
+time: 2400.0, running_time: 1.7698934078216553
+time: 2415.0
+Step time:  1.5789976119995117
+time: 2415.0, running_time: 1.6008579730987549
+time: 2430.0
+Step time:  1.4275929927825928
+time: 2430.0, running_time: 1.4477159976959229
+time: 2445.0
+Step time:  1.7765822410583496
+time: 2445.0, running_time: 1.8005650043487549
+time: 2460.0
+Step time:  1.7383873462677002
+time: 2460.0, running_time: 1.7593979835510254
+time: 2475.0
+Step time:  1.501676321029663
+time: 2475.0, running_time: 1.5231437683105469
+time: 2490.0
+Step time:  1.5619456768035889
+time: 2490.0, running_time: 1.581998348236084
+time: 2505.0
+Step time:  1.896301507949829
+time: 2505.0, running_time: 1.919478416442871
+time: 2520.0
+Step time:  1.8358204364776611
+time: 2520.0, running_time: 1.8657810688018799
+time: 2535.0
+Step time:  1.9677772521972656
+time: 2535.0, running_time: 1.987917423248291
+time: 2550.0
+Step time:  1.9123854637145996
+time: 2550.0, running_time: 1.932762622833252
+time: 2565.0
+Step time:  1.8906056880950928
+time: 2565.0, running_time: 1.9194426536560059
+time: 2580.0
+Step time:  2.051588296890259
+time: 2580.0, running_time: 2.0780036449432373
+time: 2595.0
+Step time:  1.6406757831573486
+time: 2595.0, running_time: 1.671579360961914
+time: 2610.0
+Step time:  1.9691028594970703
+time: 2610.0, running_time: 1.995734453201294
+time: 2625.0
+Step time:  2.106945037841797
+time: 2625.0, running_time: 2.1318535804748535
+time: 2640.0
+Step time:  2.043571949005127
+time: 2640.0, running_time: 2.066070556640625
+time: 2655.0
+Step time:  1.7571325302124023
+time: 2655.0, running_time: 1.78163743019104
+time: 2670.0
+Step time:  2.038834571838379
+time: 2670.0, running_time: 2.064129114151001
+time: 2685.0
+Step time:  2.0032129287719727
+time: 2685.0, running_time: 2.026482343673706
+time: 2700.0
+Step time:  2.2544336318969727
+time: 2700.0, running_time: 2.287616491317749
+time: 2715.0
+Step time:  2.072335958480835
+time: 2715.0, running_time: 2.0924854278564453
+time: 2730.0
+Step time:  1.8626654148101807
+time: 2730.0, running_time: 1.882201910018921
+time: 2745.0
+Step time:  1.9554734230041504
+time: 2745.0, running_time: 1.9782052040100098
+time: 2760.0
+Step time:  1.8710556030273438
+time: 2760.0, running_time: 1.8914368152618408
+time: 2775.0
+Step time:  1.9552855491638184
+time: 2775.0, running_time: 1.9893481731414795
+time: 2790.0
+Step time:  1.9721827507019043
+time: 2790.0, running_time: 1.9943735599517822
+time: 2805.0
+Step time:  2.0444233417510986
+time: 2805.0, running_time: 2.0761866569519043
+time: 2820.0
+Step time:  2.1905741691589355
+time: 2820.0, running_time: 2.219226360321045
+time: 2835.0
+Step time:  2.26727294921875
+time: 2835.0, running_time: 2.296698808670044
+time: 2850.0
+Step time:  2.2901856899261475
+time: 2850.0, running_time: 2.3130505084991455
+time: 2865.0
+Step time:  2.139047145843506
+time: 2865.0, running_time: 2.1661601066589355
+time: 2880.0
+Step time:  2.2718329429626465
+time: 2880.0, running_time: 2.3049848079681396
+time: 2895.0
+Step time:  2.413585662841797
+time: 2895.0, running_time: 2.4476633071899414
+time: 2910.0
+Step time:  2.200045585632324
+time: 2910.0, running_time: 2.2274115085601807
+time: 2925.0
+Step time:  2.325744152069092
+time: 2925.0, running_time: 2.3534231185913086
+time: 2940.0
+Step time:  2.308967351913452
+time: 2940.0, running_time: 2.3365771770477295
+time: 2955.0
+Step time:  2.3564300537109375
+time: 2955.0, running_time: 2.3889074325561523
+time: 2970.0
+Step time:  2.2855958938598633
+time: 2970.0, running_time: 2.3208603858947754
+time: 2985.0
+Step time:  2.433640480041504
+time: 2985.0, running_time: 2.4612817764282227
+time: 3000.0
+Step time:  15.812894821166992
+time: 3000.0, running_time: 15.845003843307495
+time: 3015.0
+Step time:  2.498871326446533
+time: 3015.0, running_time: 2.5315356254577637
+time: 3030.0
+Step time:  2.409851312637329
+time: 3030.0, running_time: 2.44059419631958
+time: 3045.0
+Step time:  2.147071123123169
+time: 3045.0, running_time: 2.178678274154663
+time: 3060.0
+Step time:  2.3890206813812256
+time: 3060.0, running_time: 2.420315980911255
+time: 3075.0
+Step time:  2.3872721195220947
+time: 3075.0, running_time: 2.421903133392334
+time: 3090.0
+Step time:  2.55881929397583
+time: 3090.0, running_time: 2.5887532234191895
+time: 3105.0
+Step time:  1.955751895904541
+time: 3105.0, running_time: 1.9848206043243408
+time: 3120.0
+Step time:  1.9731690883636475
+time: 3120.0, running_time: 1.994518518447876
+time: 3135.0
+Step time:  2.0958778858184814
+time: 3135.0, running_time: 2.120497941970825
+time: 3150.0
+Step time:  2.1123287677764893
+time: 3150.0, running_time: 2.1410419940948486
+time: 3165.0
+Step time:  2.081549882888794
+time: 3165.0, running_time: 2.106292247772217
+time: 3180.0
+Step time:  2.009881019592285
+time: 3180.0, running_time: 2.0380446910858154
+time: 3195.0
+Step time:  1.8660175800323486
+time: 3195.0, running_time: 1.8915956020355225
+time: 3210.0
+Step time:  1.7434210777282715
+time: 3210.0, running_time: 1.7676167488098145
+time: 3225.0
+Step time:  1.8744902610778809
+time: 3225.0, running_time: 1.8978354930877686
+time: 3240.0
+Step time:  1.8731496334075928
+time: 3240.0, running_time: 1.8969404697418213
+time: 3255.0
+Step time:  1.833979845046997
+time: 3255.0, running_time: 1.8539941310882568
+time: 3270.0
+Step time:  1.6787526607513428
+time: 3270.0, running_time: 1.6985828876495361
+time: 3285.0
+Step time:  1.7130520343780518
+time: 3285.0, running_time: 1.733245849609375
+time: 3300.0
+Step time:  1.798957109451294
+time: 3300.0, running_time: 1.8204460144042969
+time: 3315.0
+Step time:  1.707047462463379
+time: 3315.0, running_time: 1.73335599899292
+time: 3330.0
+Step time:  1.7417104244232178
+time: 3330.0, running_time: 1.7657654285430908
+time: 3345.0
+Step time:  1.7118773460388184
+time: 3345.0, running_time: 1.7311365604400635
+time: 3360.0
+Step time:  1.6947858333587646
+time: 3360.0, running_time: 1.7150492668151855
+time: 3375.0
+Step time:  1.706233263015747
+time: 3375.0, running_time: 1.7261061668395996
+time: 3390.0
+Step time:  1.76137375831604
+time: 3390.0, running_time: 1.7816033363342285
+time: 3405.0
+Step time:  1.6909472942352295
+time: 3405.0, running_time: 1.7111315727233887
+time: 3420.0
+Step time:  1.8025076389312744
+time: 3420.0, running_time: 1.8239152431488037
+time: 3435.0
+Step time:  1.9015851020812988
+time: 3435.0, running_time: 1.9247713088989258
+time: 3450.0
+Step time:  1.776029348373413
+time: 3450.0, running_time: 1.7994475364685059
+time: 3465.0
+Step time:  2.01615047454834
+time: 3465.0, running_time: 2.0367937088012695
+time: 3480.0
+Step time:  1.979278564453125
+time: 3480.0, running_time: 2.000164270401001
+time: 3495.0
+Step time:  2.1766350269317627
+time: 3495.0, running_time: 2.2022690773010254
+time: 3510.0
+Step time:  1.852595329284668
+time: 3510.0, running_time: 1.881593942642212
+time: 3525.0
+Step time:  2.1019198894500732
+time: 3525.0, running_time: 2.1298162937164307
+time: 3540.0
+Step time:  2.0488367080688477
+time: 3540.0, running_time: 2.0731351375579834
+time: 3555.0
+Step time:  1.651986837387085
+time: 3555.0, running_time: 1.680192232131958
+time: 3570.0
+Step time:  1.8934869766235352
+time: 3570.0, running_time: 1.918318748474121
+time: 3585.0
+Step time:  1.83835768699646
+time: 3585.0, running_time: 1.8592634201049805
+start logging.......................
+before
+end
+before
+Batch log for inter  0
+end
+before join
+Batch log for inter  100
+end join
+============== cityflow process end ===============
+reset_env_time:  2.522672176361084
+running_time:  443.7685122489929
+log_time:  5212.099787950516
+generator_wrapper end
+==============  make samples =============
+generator_0
+Load data for system in  generator_0
+Error occurs when making samples for inter 41
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/construct_sample.py", line 45, in load_data
+    logging_data = pickle.load(f_logging_data)
+EOFError: Ran out of input
+
+==============  update network =============
+Number of agents:  1
+succeed in loading model round_0_inter_0
+succeed in loading model round_0_inter_0
+Start load samples at 1768292997.0110564
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+load_sample for inter 0
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+load_sample for inter 100
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+traceback.format_exc():
+Traceback (most recent call last):
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 38, in load_sample_with_forget
+    cur_sample_set += pickle.load(sample_file)
+TypeError: 'NoneType' object is not iterable
+
+Traceback (most recent call last):
+  File "add_three/run_crosslight.py", line 260, in <module>
+    main(args)
+  File "add_three/run_crosslight.py", line 238, in main
+    pipeline_wrapper(dic_agent_conf=deploy_dic_agent_conf,
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/utils.py", line 21, in pipeline_wrapper
+    ppl.run(multi_process=False)
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/pipeline.py", line 151, in run
+    updater_wrapper(cnt_round=cnt_round,
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/pipeline.py", line 66, in updater_wrapper
+    updater.load_sample_for_agents()
+  File "add_three/run_crosslight.py", line 108, in patched_load_sample_for_agents
+    self.agents[0].prepare_Xs_Y(samples_list)
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/add_three/models/crosslight_agent.py", line 173, in prepare_Xs_Y
+    _state2 = np.concatenate([np.array(ss) for ss in _state], axis=1)
+  File "<__array_function__ internals>", line 200, in concatenate
+numpy.AxisError: axis 1 is out of bounds for array of dimension 1

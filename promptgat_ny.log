@@ -1,0 +1,4602 @@
+nohup: ignoring input
+2026-01-11 23:53:12.423019: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-01-11 23:53:13.831973: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+2026-01-11 23:53:16.032731: I tensorflow/compiler/xla/stream_executor/cuda/cuda_gpu_executor.cc:995] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+2026-01-11 23:53:16.104314: W tensorflow/core/common_runtime/gpu/gpu_device.cc:1960] Cannot dlopen some GPU libraries. Please make sure the missing libraries mentioned above are installed properly if you would like to use GPU. Follow the guide at https://www.tensorflow.org/install/gpu for how to download and setup the required libraries for your platform.
+Skipping registering GPU devices...
+[INFO] Injected PromptGAT into DIC_AGENTS
+[INFO] Patched Generator.generate to support PromptGAT
+[INFO] Patched Updater.load_sample_for_agents to support PromptGAT
+============================================================
+[PromptGAT] Model: PromptGAT
+[PromptGAT] num_intersections: 196
+[PromptGAT] traffic_files: ['anon_28_7_newyork_real_double.json', 'anon_28_7_newyork_real_triple.json']
+============================================================
+round 0 starts
+==============  generator =============
+Model: "model"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 196, 32)]            0         []                            
+                                                                                                  
+ feature_encoder (Dense)     (None, 196, 64)              2112      ['feature[0][0]']             
+                                                                                                  
+ global_state (GlobalMeanPo  (None, 1, 64)                0         ['feature_encoder[0][0]']     
+ ol)                                                                                              
+                                                                                                  
+ broadcast_global (Broadcas  (None, 196, 64)              0         ['global_state[0][0]']        
+ tLayer)                                                                                          
+                                                                                                  
+ prompt_gen_1 (Dense)        (None, 196, 16)              1040      ['broadcast_global[0][0]']    
+                                                                                                  
+ prompt_gen_2 (Dense)        (None, 196, 16)              272       ['prompt_gen_1[0][0]']        
+                                                                                                  
+ prompt_expand (Dense)       (None, 196, 64)              1088      ['prompt_gen_2[0][0]']        
+                                                                                                  
+ prompt_condition (Add)      (None, 196, 64)              0         ['feature_encoder[0][0]',     
+                                                                     'prompt_expand[0][0]']       
+                                                                                                  
+ gat_key (Dense)             (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ gat_query (Dense)           (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ repeat_key (RepeatVector3D  (None, 196, 196, 64)         0         ['gat_key[0][0]']             
+ )                                                                                                
+                                                                                                  
+ repeat_query (RepeatVector  (None, 196, 196, 64)         0         ['gat_query[0][0]']           
+ 3D)                                                                                              
+                                                                                                  
+ transpose_key (TransposeLa  (None, 196, 196, 64)         0         ['repeat_key[0][0]']          
+ yer)                                                                                             
+                                                                                                  
+ attention_scores (Attentio  (None, 196, 196)             0         ['repeat_query[0][0]',        
+ nScores)                                                            'transpose_key[0][0]']       
+                                                                                                  
+ gat_value (Dense)           (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ attention_weights (Softmax  (None, 196, 196)             0         ['attention_scores[0][0]']    
+ Layer)                                                                                           
+                                                                                                  
+ repeat_value (RepeatVector  (None, 196, 196, 64)         0         ['gat_value[0][0]']           
+ 3D)                                                                                              
+                                                                                                  
+ gat_aggregate (GATAggregat  (None, 196, 64)              0         ['attention_weights[0][0]',   
+ e)                                                                  'repeat_value[0][0]']        
+                                                                                                  
+ tf.__operators__.add (TFOp  (None, 196, 64)              0         ['prompt_condition[0][0]',    
+ Lambda)                                                             'gat_aggregate[0][0]']       
+                                                                                                  
+ gat_norm (LayerNormalizati  (None, 196, 64)              128       ['tf.__operators__.add[0][0]']
+ on)                                                                                              
+                                                                                                  
+ action_hidden (Dense)       (None, 196, 32)              2080      ['gat_norm[0][0]']            
+                                                                                                  
+ action_base (Dense)         (None, 196, 4)               132       ['action_hidden[0][0]']       
+                                                                                                  
+ adjust_scale (Dense)        (None, 196, 4)               68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ scale_action (Multiply)     (None, 196, 4)               0         ['action_base[0][0]',         
+                                                                     'adjust_scale[0][0]']        
+                                                                                                  
+ adjust_bias (Dense)         (None, 196, 4)               68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 196, 5, 196)]        0         []                            
+ er)                                                                                              
+                                                                                                  
+ grounded_action (Add)       (None, 196, 4)               0         ['scale_action[0][0]',        
+                                                                     'adjust_bias[0][0]']         
+                                                                                                  
+==================================================================================================
+Total params: 19468 (76.05 KB)
+Trainable params: 19468 (76.05 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Model: "model_1"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 196, 32)]            0         []                            
+                                                                                                  
+ feature_encoder (Dense)     (None, 196, 64)              2112      ['feature[0][0]']             
+                                                                                                  
+ global_state (GlobalMeanPo  (None, 1, 64)                0         ['feature_encoder[0][0]']     
+ ol)                                                                                              
+                                                                                                  
+ broadcast_global (Broadcas  (None, 196, 64)              0         ['global_state[0][0]']        
+ tLayer)                                                                                          
+                                                                                                  
+ prompt_gen_1 (Dense)        (None, 196, 16)              1040      ['broadcast_global[0][0]']    
+                                                                                                  
+ prompt_gen_2 (Dense)        (None, 196, 16)              272       ['prompt_gen_1[0][0]']        
+                                                                                                  
+ prompt_expand (Dense)       (None, 196, 64)              1088      ['prompt_gen_2[0][0]']        
+                                                                                                  
+ prompt_condition (Add)      (None, 196, 64)              0         ['feature_encoder[0][0]',     
+                                                                     'prompt_expand[0][0]']       
+                                                                                                  
+ gat_key (Dense)             (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ gat_query (Dense)           (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ repeat_key (RepeatVector3D  (None, 196, 196, 64)         0         ['gat_key[0][0]']             
+ )                                                                                                
+                                                                                                  
+ repeat_query (RepeatVector  (None, 196, 196, 64)         0         ['gat_query[0][0]']           
+ 3D)                                                                                              
+                                                                                                  
+ transpose_key (TransposeLa  (None, 196, 196, 64)         0         ['repeat_key[0][0]']          
+ yer)                                                                                             
+                                                                                                  
+ attention_scores (Attentio  (None, 196, 196)             0         ['repeat_query[0][0]',        
+ nScores)                                                            'transpose_key[0][0]']       
+                                                                                                  
+ gat_value (Dense)           (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ attention_weights (Softmax  (None, 196, 196)             0         ['attention_scores[0][0]']    
+ Layer)                                                                                           
+                                                                                                  
+ repeat_value (RepeatVector  (None, 196, 196, 64)         0         ['gat_value[0][0]']           
+ 3D)                                                                                              
+                                                                                                  
+ gat_aggregate (GATAggregat  (None, 196, 64)              0         ['attention_weights[0][0]',   
+ e)                                                                  'repeat_value[0][0]']        
+                                                                                                  
+ tf.__operators__.add_1 (TF  (None, 196, 64)              0         ['prompt_condition[0][0]',    
+ OpLambda)                                                           'gat_aggregate[0][0]']       
+                                                                                                  
+ gat_norm (LayerNormalizati  (None, 196, 64)              128       ['tf.__operators__.add_1[0][0]
+ on)                                                                ']                            
+                                                                                                  
+ action_hidden (Dense)       (None, 196, 32)              2080      ['gat_norm[0][0]']            
+                                                                                                  
+ action_base (Dense)         (None, 196, 4)               132       ['action_hidden[0][0]']       
+                                                                                                  
+ adjust_scale (Dense)        (None, 196, 4)               68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ scale_action (Multiply)     (None, 196, 4)               0         ['action_base[0][0]',         
+                                                                     'adjust_scale[0][0]']        
+                                                                                                  
+ adjust_bias (Dense)         (None, 196, 4)               68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 196, 5, 196)]        0         []                            
+ er)                                                                                              
+                                                                                                  
+ grounded_action (Add)       (None, 196, 4)               0         ['scale_action[0][0]',        
+                                                                     'adjust_bias[0][0]']         
+                                                                                                  
+==================================================================================================
+Total params: 19468 (76.05 KB)
+Trainable params: 19468 (76.05 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Create intersection agent time:  1.4538066387176514
+make generator
+ ============= self.eng.reset() to be implemented ==========
+time: 0.0
+Step time:  1.1788902282714844
+time: 0.0, running_time: 1.3476405143737793
+time: 15.0
+Step time:  1.515395164489746
+time: 15.0, running_time: 1.5694780349731445
+time: 30.0
+Step time:  1.512479305267334
+time: 30.0, running_time: 1.560490369796753
+time: 45.0
+Step time:  1.6317908763885498
+time: 45.0, running_time: 1.6758394241333008
+time: 60.0
+Step time:  1.2983589172363281
+time: 60.0, running_time: 1.3637580871582031
+time: 75.0
+Step time:  1.671006202697754
+time: 75.0, running_time: 1.706371545791626
+time: 90.0
+Step time:  1.2589433193206787
+time: 90.0, running_time: 1.3028900623321533
+time: 105.0
+Step time:  1.7324130535125732
+time: 105.0, running_time: 1.7782764434814453
+time: 120.0
+Step time:  1.274735927581787
+time: 120.0, running_time: 1.3335864543914795
+time: 135.0
+Step time:  1.8730888366699219
+time: 135.0, running_time: 1.9568514823913574
+time: 150.0
+Step time:  1.31349515914917
+time: 150.0, running_time: 1.3544738292694092
+time: 165.0
+Step time:  1.7247555255889893
+time: 165.0, running_time: 1.7862238883972168
+time: 180.0
+Step time:  1.3424818515777588
+time: 180.0, running_time: 1.3894257545471191
+time: 195.0
+Step time:  2.08005428314209
+time: 195.0, running_time: 2.1215033531188965
+time: 210.0
+Step time:  1.3005080223083496
+time: 210.0, running_time: 1.3430149555206299
+time: 225.0
+Step time:  1.273608684539795
+time: 225.0, running_time: 1.3325340747833252
+time: 240.0
+Step time:  2.2682881355285645
+time: 240.0, running_time: 2.315371513366699
+time: 255.0
+Step time:  1.3376414775848389
+time: 255.0, running_time: 1.397172451019287
+time: 270.0
+Step time:  1.3241357803344727
+time: 270.0, running_time: 1.369612216949463
+time: 285.0
+Step time:  2.2681801319122314
+time: 285.0, running_time: 2.310120105743408
+time: 300.0
+Step time:  1.37347412109375
+time: 300.0, running_time: 1.4340031147003174
+time: 315.0
+Step time:  1.222975730895996
+time: 315.0, running_time: 1.2664566040039062
+time: 330.0
+Step time:  2.3824148178100586
+time: 330.0, running_time: 2.4325461387634277
+time: 345.0
+Step time:  1.4062809944152832
+time: 345.0, running_time: 1.4757697582244873
+time: 360.0
+Step time:  1.2819669246673584
+time: 360.0, running_time: 1.3263416290283203
+time: 375.0
+Step time:  1.462193489074707
+time: 375.0, running_time: 1.5021443367004395
+time: 390.0
+Step time:  2.5583388805389404
+time: 390.0, running_time: 2.595629930496216
+time: 405.0
+Step time:  1.4429881572723389
+time: 405.0, running_time: 1.491300106048584
+time: 420.0
+Step time:  1.459930181503296
+time: 420.0, running_time: 1.5109400749206543
+time: 435.0
+Step time:  1.4709210395812988
+time: 435.0, running_time: 1.5174486637115479
+time: 450.0
+Step time:  2.6676905155181885
+time: 450.0, running_time: 2.7099807262420654
+time: 465.0
+Step time:  1.921938419342041
+time: 465.0, running_time: 1.9616115093231201
+time: 480.0
+Step time:  1.6172189712524414
+time: 480.0, running_time: 1.7116589546203613
+time: 495.0
+Step time:  1.529764175415039
+time: 495.0, running_time: 1.581651210784912
+time: 510.0
+Step time:  3.3575549125671387
+time: 510.0, running_time: 3.421816110610962
+time: 525.0
+Step time:  1.4686400890350342
+time: 525.0, running_time: 1.5259764194488525
+time: 540.0
+Step time:  1.4377741813659668
+time: 540.0, running_time: 1.4822604656219482
+time: 555.0
+Step time:  1.428302526473999
+time: 555.0, running_time: 1.4673621654510498
+time: 570.0
+Step time:  1.5227971076965332
+time: 570.0, running_time: 1.5623934268951416
+time: 585.0
+Step time:  1.4719972610473633
+time: 585.0, running_time: 1.5279347896575928
+time: 600.0
+Step time:  3.273481607437134
+time: 600.0, running_time: 3.3308629989624023
+time: 615.0
+Step time:  1.4980754852294922
+time: 615.0, running_time: 1.5433926582336426
+time: 630.0
+Step time:  1.4786438941955566
+time: 630.0, running_time: 1.5414354801177979
+time: 645.0
+Step time:  1.6561505794525146
+time: 645.0, running_time: 1.724320650100708
+time: 660.0
+Step time:  1.5748310089111328
+time: 660.0, running_time: 1.6298034191131592
+time: 675.0
+Step time:  3.4503939151763916
+time: 675.0, running_time: 3.509808301925659
+time: 690.0
+Step time:  1.5448803901672363
+time: 690.0, running_time: 1.5851843357086182
+time: 705.0
+Step time:  1.5589919090270996
+time: 705.0, running_time: 1.6104271411895752
+time: 720.0
+Step time:  1.6282715797424316
+time: 720.0, running_time: 1.6795949935913086
+time: 735.0
+Step time:  1.858107566833496
+time: 735.0, running_time: 1.8968112468719482
+time: 750.0
+Step time:  1.5937788486480713
+time: 750.0, running_time: 1.6362438201904297
+time: 765.0
+Step time:  4.096663951873779
+time: 765.0, running_time: 4.159786701202393
+time: 780.0
+Step time:  1.8250582218170166
+time: 780.0, running_time: 1.866866111755371
+time: 795.0
+Step time:  1.6688811779022217
+time: 795.0, running_time: 1.7250933647155762
+time: 810.0
+Step time:  1.8950443267822266
+time: 810.0, running_time: 1.9603753089904785
+time: 825.0
+Step time:  1.6597752571105957
+time: 825.0, running_time: 1.7452926635742188
+time: 840.0
+Step time:  1.770418643951416
+time: 840.0, running_time: 1.8237755298614502
+time: 855.0
+Step time:  1.7723710536956787
+time: 855.0, running_time: 1.8178246021270752
+time: 870.0
+Step time:  1.7811472415924072
+time: 870.0, running_time: 1.857731580734253
+time: 885.0
+Step time:  4.738007307052612
+time: 885.0, running_time: 4.809903383255005
+time: 900.0
+Step time:  1.913909673690796
+time: 900.0, running_time: 1.9832756519317627
+time: 915.0
+Step time:  1.8386280536651611
+time: 915.0, running_time: 1.8978705406188965
+time: 930.0
+Step time:  1.6028146743774414
+time: 930.0, running_time: 1.6406512260437012
+time: 945.0
+Step time:  1.8541388511657715
+time: 945.0, running_time: 1.8990123271942139
+time: 960.0
+Step time:  2.0420525074005127
+time: 960.0, running_time: 2.1110239028930664
+time: 975.0
+Step time:  1.8311305046081543
+time: 975.0, running_time: 1.9159302711486816
+time: 990.0
+Step time:  4.979181528091431
+time: 990.0, running_time: 5.0370752811431885
+time: 1005.0
+Step time:  1.8504722118377686
+time: 1005.0, running_time: 1.8913156986236572
+time: 1020.0
+Step time:  2.0432052612304688
+time: 1020.0, running_time: 2.109389066696167
+time: 1035.0
+Step time:  1.688786506652832
+time: 1035.0, running_time: 1.745837926864624
+time: 1050.0
+Step time:  1.8802087306976318
+time: 1050.0, running_time: 1.944997787475586
+time: 1065.0
+Step time:  1.8438515663146973
+time: 1065.0, running_time: 1.8816497325897217
+time: 1080.0
+Step time:  1.9546730518341064
+time: 1080.0, running_time: 2.022520065307617
+time: 1095.0
+Step time:  1.9856116771697998
+time: 1095.0, running_time: 2.065499782562256
+time: 1110.0
+Step time:  2.0023515224456787
+time: 1110.0, running_time: 2.0608315467834473
+time: 1125.0
+Step time:  5.3881566524505615
+time: 1125.0, running_time: 5.460460424423218
+time: 1140.0
+Step time:  1.8694543838500977
+time: 1140.0, running_time: 1.9158246517181396
+time: 1155.0
+Step time:  1.960263967514038
+time: 1155.0, running_time: 2.0209224224090576
+time: 1170.0
+Step time:  1.8735523223876953
+time: 1170.0, running_time: 1.9262583255767822
+time: 1185.0
+Step time:  2.084249258041382
+time: 1185.0, running_time: 2.133357524871826
+time: 1200.0
+Step time:  1.9774680137634277
+time: 1200.0, running_time: 2.0303568840026855
+time: 1215.0
+Step time:  2.0895979404449463
+time: 1215.0, running_time: 2.1424036026000977
+time: 1230.0
+Step time:  2.0839173793792725
+time: 1230.0, running_time: 2.1726174354553223
+time: 1245.0
+Step time:  1.8658783435821533
+time: 1245.0, running_time: 1.9508299827575684
+time: 1260.0
+Step time:  2.090928316116333
+time: 1260.0, running_time: 2.135237216949463
+time: 1275.0
+Step time:  6.296165466308594
+time: 1275.0, running_time: 6.341475009918213
+time: 1290.0
+Step time:  1.546968936920166
+time: 1290.0, running_time: 1.6201791763305664
+time: 1305.0
+Step time:  1.372382640838623
+time: 1305.0, running_time: 1.4094724655151367
+time: 1320.0
+Step time:  1.3859188556671143
+time: 1320.0, running_time: 1.4373159408569336
+time: 1335.0
+Step time:  1.5114572048187256
+time: 1335.0, running_time: 1.5493137836456299
+time: 1350.0
+Step time:  1.4333202838897705
+time: 1350.0, running_time: 1.4743497371673584
+time: 1365.0
+Step time:  1.5727174282073975
+time: 1365.0, running_time: 1.6081972122192383
+time: 1380.0
+Step time:  1.4651470184326172
+time: 1380.0, running_time: 1.500520944595337
+time: 1395.0
+Step time:  1.5368568897247314
+time: 1395.0, running_time: 1.5799009799957275
+time: 1410.0
+Step time:  1.3451271057128906
+time: 1410.0, running_time: 1.3864414691925049
+time: 1425.0
+Step time:  4.517751693725586
+time: 1425.0, running_time: 4.549686431884766
+time: 1440.0
+Step time:  1.4180374145507812
+time: 1440.0, running_time: 1.470296859741211
+time: 1455.0
+Step time:  1.5135982036590576
+time: 1455.0, running_time: 1.5450141429901123
+time: 1470.0
+Step time:  1.4403102397918701
+time: 1470.0, running_time: 1.478461742401123
+time: 1485.0
+Step time:  1.417182445526123
+time: 1485.0, running_time: 1.4491324424743652
+time: 1500.0
+Step time:  1.4462366104125977
+time: 1500.0, running_time: 1.4827537536621094
+time: 1515.0
+Step time:  1.6460421085357666
+time: 1515.0, running_time: 1.6782169342041016
+time: 1530.0
+Step time:  1.4888889789581299
+time: 1530.0, running_time: 1.5258073806762695
+time: 1545.0
+Step time:  1.4161128997802734
+time: 1545.0, running_time: 1.4498395919799805
+time: 1560.0
+Step time:  1.5158114433288574
+time: 1560.0, running_time: 1.5538229942321777
+time: 1575.0
+Step time:  1.2024590969085693
+time: 1575.0, running_time: 1.2372677326202393
+time: 1590.0
+Step time:  1.1675059795379639
+time: 1590.0, running_time: 1.207113265991211
+time: 1605.0
+Step time:  4.187321424484253
+time: 1605.0, running_time: 4.228825092315674
+time: 1620.0
+Step time:  1.1391472816467285
+time: 1620.0, running_time: 1.1766724586486816
+time: 1635.0
+Step time:  1.1182045936584473
+time: 1635.0, running_time: 1.148573875427246
+time: 1650.0
+Step time:  1.1804986000061035
+time: 1650.0, running_time: 1.2161483764648438
+time: 1665.0
+Step time:  1.160677433013916
+time: 1665.0, running_time: 1.190474510192871
+time: 1680.0
+Step time:  1.1320858001708984
+time: 1680.0, running_time: 1.1607494354248047
+time: 1695.0
+Step time:  1.1638801097869873
+time: 1695.0, running_time: 1.196563720703125
+time: 1710.0
+Step time:  1.1700725555419922
+time: 1710.0, running_time: 1.1990928649902344
+time: 1725.0
+Step time:  1.206639051437378
+time: 1725.0, running_time: 1.2434630393981934
+time: 1740.0
+Step time:  1.2434678077697754
+time: 1740.0, running_time: 1.2777657508850098
+time: 1755.0
+Step time:  1.1995394229888916
+time: 1755.0, running_time: 1.2292463779449463
+time: 1770.0
+Step time:  1.2487075328826904
+time: 1770.0, running_time: 1.283088207244873
+time: 1785.0
+Step time:  1.2433512210845947
+time: 1785.0, running_time: 1.2723853588104248
+time: 1800.0
+Step time:  1.2145001888275146
+time: 1800.0, running_time: 1.2434158325195312
+time: 1815.0
+Step time:  4.683009147644043
+time: 1815.0, running_time: 4.714640140533447
+time: 1830.0
+Step time:  1.2543041706085205
+time: 1830.0, running_time: 1.2827556133270264
+time: 1845.0
+Step time:  1.055083990097046
+time: 1845.0, running_time: 1.0909364223480225
+time: 1860.0
+Step time:  1.214099407196045
+time: 1860.0, running_time: 1.247206687927246
+time: 1875.0
+Step time:  1.222156286239624
+time: 1875.0, running_time: 1.2554349899291992
+time: 1890.0
+Step time:  1.2475073337554932
+time: 1890.0, running_time: 1.2804131507873535
+time: 1905.0
+Step time:  1.2472000122070312
+time: 1905.0, running_time: 1.2801704406738281
+time: 1920.0
+Step time:  1.3026909828186035
+time: 1920.0, running_time: 1.3323075771331787
+time: 1935.0
+Step time:  1.2892303466796875
+time: 1935.0, running_time: 1.3182215690612793
+time: 1950.0
+Step time:  1.2542812824249268
+time: 1950.0, running_time: 1.2829196453094482
+time: 1965.0
+Step time:  1.2559292316436768
+time: 1965.0, running_time: 1.2899510860443115
+time: 1980.0
+Step time:  1.1664915084838867
+time: 1980.0, running_time: 1.199514627456665
+time: 1995.0
+Step time:  1.1724743843078613
+time: 1995.0, running_time: 1.2077233791351318
+time: 2010.0
+Step time:  0.9529209136962891
+time: 2010.0, running_time: 0.9853458404541016
+time: 2025.0
+Step time:  4.7521138191223145
+time: 2025.0, running_time: 4.7857537269592285
+time: 2040.0
+Step time:  1.158689022064209
+time: 2040.0, running_time: 1.191622018814087
+time: 2055.0
+Step time:  1.152599573135376
+time: 2055.0, running_time: 1.1847028732299805
+time: 2070.0
+Step time:  1.1663384437561035
+time: 2070.0, running_time: 1.197047472000122
+time: 2085.0
+Step time:  1.173957109451294
+time: 2085.0, running_time: 1.2086832523345947
+time: 2100.0
+Step time:  1.34029221534729
+time: 2100.0, running_time: 1.3711223602294922
+time: 2115.0
+Step time:  1.298262596130371
+time: 2115.0, running_time: 1.3331117630004883
+time: 2130.0
+Step time:  1.2972323894500732
+time: 2130.0, running_time: 1.329103946685791
+time: 2145.0
+Step time:  1.2803783416748047
+time: 2145.0, running_time: 1.3140347003936768
+time: 2160.0
+Step time:  1.2606678009033203
+time: 2160.0, running_time: 1.2893881797790527
+time: 2175.0
+Step time:  1.366154670715332
+time: 2175.0, running_time: 1.3953979015350342
+time: 2190.0
+Step time:  1.3710947036743164
+time: 2190.0, running_time: 1.4024379253387451
+time: 2205.0
+Step time:  1.3156640529632568
+time: 2205.0, running_time: 1.347776174545288
+time: 2220.0
+Step time:  1.2597897052764893
+time: 2220.0, running_time: 1.2954668998718262
+time: 2235.0
+Step time:  1.2657470703125
+time: 2235.0, running_time: 1.2943251132965088
+time: 2250.0
+Step time:  1.272270917892456
+time: 2250.0, running_time: 1.3004584312438965
+time: 2265.0
+Step time:  1.1383118629455566
+time: 2265.0, running_time: 1.1673426628112793
+time: 2280.0
+Step time:  5.685277223587036
+time: 2280.0, running_time: 5.714322805404663
+time: 2295.0
+Step time:  1.2956466674804688
+time: 2295.0, running_time: 1.3242621421813965
+time: 2310.0
+Step time:  1.3682613372802734
+time: 2310.0, running_time: 1.3964614868164062
+time: 2325.0
+Step time:  1.2971913814544678
+time: 2325.0, running_time: 1.3309569358825684
+time: 2340.0
+Step time:  1.3093206882476807
+time: 2340.0, running_time: 1.3427934646606445
+time: 2355.0
+Step time:  1.2818822860717773
+time: 2355.0, running_time: 1.3104515075683594
+time: 2370.0
+Step time:  1.681530237197876
+time: 2370.0, running_time: 1.7102081775665283
+time: 2385.0
+Step time:  2.451972246170044
+time: 2385.0, running_time: 2.5032947063446045
+time: 2400.0
+Step time:  1.9221062660217285
+time: 2400.0, running_time: 5.590660333633423
+time: 2415.0
+Step time:  1.8170158863067627
+time: 2415.0, running_time: 1.8569090366363525
+time: 2430.0
+Step time:  1.0062556266784668
+time: 2430.0, running_time: 1.0435764789581299
+time: 2445.0
+Step time:  1.2068474292755127
+time: 2445.0, running_time: 1.236637830734253
+time: 2460.0
+Step time:  1.2130053043365479
+time: 2460.0, running_time: 1.2404439449310303
+time: 2475.0
+Step time:  1.2130768299102783
+time: 2475.0, running_time: 1.2402541637420654
+time: 2490.0
+Step time:  1.2764215469360352
+time: 2490.0, running_time: 1.3057665824890137
+time: 2505.0
+Step time:  1.312490701675415
+time: 2505.0, running_time: 1.3402843475341797
+time: 2520.0
+Step time:  1.3164639472961426
+time: 2520.0, running_time: 1.3444128036499023
+time: 2535.0
+Step time:  1.3581876754760742
+time: 2535.0, running_time: 1.388366937637329
+time: 2550.0
+Step time:  6.19676399230957
+time: 2550.0, running_time: 6.227065801620483
+time: 2565.0
+Step time:  1.234510898590088
+time: 2565.0, running_time: 1.26979398727417
+time: 2580.0
+Step time:  1.257514238357544
+time: 2580.0, running_time: 1.2898283004760742
+time: 2595.0
+Step time:  1.3049781322479248
+time: 2595.0, running_time: 1.3413631916046143
+time: 2610.0
+Step time:  1.3099274635314941
+time: 2610.0, running_time: 1.338332176208496
+time: 2625.0
+Step time:  1.231316089630127
+time: 2625.0, running_time: 1.2610065937042236
+time: 2640.0
+Step time:  1.2342760562896729
+time: 2640.0, running_time: 1.2650694847106934
+time: 2655.0
+Step time:  1.2579693794250488
+time: 2655.0, running_time: 1.2870054244995117
+time: 2670.0
+Step time:  1.2645072937011719
+time: 2670.0, running_time: 1.292778730392456
+time: 2685.0
+Step time:  1.2393035888671875
+time: 2685.0, running_time: 1.2667617797851562
+time: 2700.0
+Step time:  1.2730097770690918
+time: 2700.0, running_time: 1.302093267440796
+time: 2715.0
+Step time:  1.2807726860046387
+time: 2715.0, running_time: 1.3110644817352295
+time: 2730.0
+Step time:  1.268052577972412
+time: 2730.0, running_time: 1.3003158569335938
+time: 2745.0
+Step time:  1.28908109664917
+time: 2745.0, running_time: 1.321150779724121
+time: 2760.0
+Step time:  1.2855985164642334
+time: 2760.0, running_time: 1.3133125305175781
+time: 2775.0
+Step time:  1.32478928565979
+time: 2775.0, running_time: 1.3618590831756592
+time: 2790.0
+Step time:  1.3059287071228027
+time: 2790.0, running_time: 1.3340232372283936
+time: 2805.0
+Step time:  1.2672512531280518
+time: 2805.0, running_time: 1.2948107719421387
+time: 2820.0
+Step time:  1.3270883560180664
+time: 2820.0, running_time: 1.3550784587860107
+time: 2835.0
+Step time:  1.2895102500915527
+time: 2835.0, running_time: 1.320796251296997
+time: 2850.0
+Step time:  1.303220510482788
+time: 2850.0, running_time: 1.3313007354736328
+time: 2865.0
+Step time:  6.718580007553101
+time: 2865.0, running_time: 6.7473883628845215
+time: 2880.0
+Step time:  1.3962202072143555
+time: 2880.0, running_time: 1.4281704425811768
+time: 2895.0
+Step time:  1.208928108215332
+time: 2895.0, running_time: 1.2381412982940674
+time: 2910.0
+Step time:  1.3837440013885498
+time: 2910.0, running_time: 1.4136550426483154
+time: 2925.0
+Step time:  1.314129114151001
+time: 2925.0, running_time: 1.3419742584228516
+time: 2940.0
+Step time:  1.352243423461914
+time: 2940.0, running_time: 1.380415916442871
+time: 2955.0
+Step time:  1.4287192821502686
+time: 2955.0, running_time: 1.4563603401184082
+time: 2970.0
+Step time:  1.4524312019348145
+time: 2970.0, running_time: 1.480560541152954
+time: 2985.0
+Step time:  1.443721055984497
+time: 2985.0, running_time: 1.4720237255096436
+time: 3000.0
+Step time:  1.4309144020080566
+time: 3000.0, running_time: 1.4630961418151855
+time: 3015.0
+Step time:  1.4241738319396973
+time: 3015.0, running_time: 1.4521691799163818
+time: 3030.0
+Step time:  1.340332269668579
+time: 3030.0, running_time: 1.3685314655303955
+time: 3045.0
+Step time:  1.3317408561706543
+time: 3045.0, running_time: 1.3654613494873047
+time: 3060.0
+Step time:  1.3918941020965576
+time: 3060.0, running_time: 1.4196276664733887
+time: 3075.0
+Step time:  1.3330144882202148
+time: 3075.0, running_time: 1.3606889247894287
+time: 3090.0
+Step time:  1.3854808807373047
+time: 3090.0, running_time: 1.4135780334472656
+time: 3105.0
+Step time:  1.3576691150665283
+time: 3105.0, running_time: 1.3879384994506836
+time: 3120.0
+Step time:  1.3746201992034912
+time: 3120.0, running_time: 1.4025516510009766
+time: 3135.0
+Step time:  1.3587019443511963
+time: 3135.0, running_time: 1.3877496719360352
+time: 3150.0
+Step time:  1.3406760692596436
+time: 3150.0, running_time: 1.3690245151519775
+time: 3165.0
+Step time:  1.4116098880767822
+time: 3165.0, running_time: 1.4412407875061035
+time: 3180.0
+Step time:  1.3716387748718262
+time: 3180.0, running_time: 1.3993310928344727
+time: 3195.0
+Step time:  7.357019424438477
+time: 3195.0, running_time: 7.385593414306641
+time: 3210.0
+Step time:  1.3803637027740479
+time: 3210.0, running_time: 1.4087557792663574
+time: 3225.0
+Step time:  1.3611476421356201
+time: 3225.0, running_time: 1.3887674808502197
+time: 3240.0
+Step time:  1.3927690982818604
+time: 3240.0, running_time: 1.420278549194336
+time: 3255.0
+Step time:  1.4643192291259766
+time: 3255.0, running_time: 1.492933988571167
+time: 3270.0
+Step time:  1.3727145195007324
+time: 3270.0, running_time: 1.400855541229248
+time: 3285.0
+Step time:  1.386949062347412
+time: 3285.0, running_time: 1.4144389629364014
+time: 3300.0
+Step time:  1.4185035228729248
+time: 3300.0, running_time: 1.4464118480682373
+time: 3315.0
+Step time:  1.400909423828125
+time: 3315.0, running_time: 1.4288983345031738
+time: 3330.0
+Step time:  1.4267714023590088
+time: 3330.0, running_time: 1.4547104835510254
+time: 3345.0
+Step time:  1.4364609718322754
+time: 3345.0, running_time: 1.4668326377868652
+time: 3360.0
+Step time:  1.425069808959961
+time: 3360.0, running_time: 1.4531316757202148
+time: 3375.0
+Step time:  1.4607853889465332
+time: 3375.0, running_time: 1.4896266460418701
+time: 3390.0
+Step time:  1.4314210414886475
+time: 3390.0, running_time: 1.4596989154815674
+time: 3405.0
+Step time:  1.427032232284546
+time: 3405.0, running_time: 1.4547696113586426
+time: 3420.0
+Step time:  1.402338981628418
+time: 3420.0, running_time: 1.4316363334655762
+time: 3435.0
+Step time:  1.4370825290679932
+time: 3435.0, running_time: 1.4646596908569336
+time: 3450.0
+Step time:  1.4582695960998535
+time: 3450.0, running_time: 1.4859085083007812
+time: 3465.0
+Step time:  1.4081602096557617
+time: 3465.0, running_time: 1.436204433441162
+time: 3480.0
+Step time:  1.4281325340270996
+time: 3480.0, running_time: 1.4554331302642822
+time: 3495.0
+Step time:  1.4406371116638184
+time: 3495.0, running_time: 1.4684062004089355
+time: 3510.0
+Step time:  1.49363374710083
+time: 3510.0, running_time: 1.5221326351165771
+time: 3525.0
+Step time:  1.5478839874267578
+time: 3525.0, running_time: 1.575728416442871
+time: 3540.0
+Step time:  1.5510280132293701
+time: 3540.0, running_time: 1.583373785018921
+time: 3555.0
+Step time:  1.5535602569580078
+time: 3555.0, running_time: 1.5875720977783203
+time: 3570.0
+Step time:  8.251616477966309
+time: 3570.0, running_time: 8.289367437362671
+time: 3585.0
+Step time:  1.2028286457061768
+time: 3585.0, running_time: 1.2382309436798096
+start logging.......................
+before
+end
+before
+Batch log for inter  100
+Batch log for inter  0
+end
+before join
+end join
+============== cityflow process end ===============
+reset_env_time:  2.242276191711426
+running_time:  429.04771971702576
+log_time:  16.73335289955139
+generator_wrapper end
+==============  make samples =============
+generator_0
+Load data for system in  generator_0
+make reward for inter 0 in folder generator_0
+make reward for inter 100 in folder generator_0
+==============  update network =============
+Number of agents:  1
+Model: "model_2"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 196, 32)]            0         []                            
+                                                                                                  
+ feature_encoder (Dense)     (None, 196, 64)              2112      ['feature[0][0]']             
+                                                                                                  
+ global_state (GlobalMeanPo  (None, 1, 64)                0         ['feature_encoder[0][0]']     
+ ol)                                                                                              
+                                                                                                  
+ broadcast_global (Broadcas  (None, 196, 64)              0         ['global_state[0][0]']        
+ tLayer)                                                                                          
+                                                                                                  
+ prompt_gen_1 (Dense)        (None, 196, 16)              1040      ['broadcast_global[0][0]']    
+                                                                                                  
+ prompt_gen_2 (Dense)        (None, 196, 16)              272       ['prompt_gen_1[0][0]']        
+                                                                                                  
+ prompt_expand (Dense)       (None, 196, 64)              1088      ['prompt_gen_2[0][0]']        
+                                                                                                  
+ prompt_condition (Add)      (None, 196, 64)              0         ['feature_encoder[0][0]',     
+                                                                     'prompt_expand[0][0]']       
+                                                                                                  
+ gat_key (Dense)             (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ gat_query (Dense)           (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ repeat_key (RepeatVector3D  (None, 196, 196, 64)         0         ['gat_key[0][0]']             
+ )                                                                                                
+                                                                                                  
+ repeat_query (RepeatVector  (None, 196, 196, 64)         0         ['gat_query[0][0]']           
+ 3D)                                                                                              
+                                                                                                  
+ transpose_key (TransposeLa  (None, 196, 196, 64)         0         ['repeat_key[0][0]']          
+ yer)                                                                                             
+                                                                                                  
+ attention_scores (Attentio  (None, 196, 196)             0         ['repeat_query[0][0]',        
+ nScores)                                                            'transpose_key[0][0]']       
+                                                                                                  
+ gat_value (Dense)           (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ attention_weights (Softmax  (None, 196, 196)             0         ['attention_scores[0][0]']    
+ Layer)                                                                                           
+                                                                                                  
+ repeat_value (RepeatVector  (None, 196, 196, 64)         0         ['gat_value[0][0]']           
+ 3D)                                                                                              
+                                                                                                  
+ gat_aggregate (GATAggregat  (None, 196, 64)              0         ['attention_weights[0][0]',   
+ e)                                                                  'repeat_value[0][0]']        
+                                                                                                  
+ tf.__operators__.add_2 (TF  (None, 196, 64)              0         ['prompt_condition[0][0]',    
+ OpLambda)                                                           'gat_aggregate[0][0]']       
+                                                                                                  
+ gat_norm (LayerNormalizati  (None, 196, 64)              128       ['tf.__operators__.add_2[0][0]
+ on)                                                                ']                            
+                                                                                                  
+ action_hidden (Dense)       (None, 196, 32)              2080      ['gat_norm[0][0]']            
+                                                                                                  
+ action_base (Dense)         (None, 196, 4)               132       ['action_hidden[0][0]']       
+                                                                                                  
+ adjust_scale (Dense)        (None, 196, 4)               68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ scale_action (Multiply)     (None, 196, 4)               0         ['action_base[0][0]',         
+                                                                     'adjust_scale[0][0]']        
+                                                                                                  
+ adjust_bias (Dense)         (None, 196, 4)               68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 196, 5, 196)]        0         []                            
+ er)                                                                                              
+                                                                                                  
+ grounded_action (Add)       (None, 196, 4)               0         ['scale_action[0][0]',        
+                                                                     'adjust_bias[0][0]']         
+                                                                                                  
+==================================================================================================
+Total params: 19468 (76.05 KB)
+Trainable params: 19468 (76.05 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Model: "model_3"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 196, 32)]            0         []                            
+                                                                                                  
+ feature_encoder (Dense)     (None, 196, 64)              2112      ['feature[0][0]']             
+                                                                                                  
+ global_state (GlobalMeanPo  (None, 1, 64)                0         ['feature_encoder[0][0]']     
+ ol)                                                                                              
+                                                                                                  
+ broadcast_global (Broadcas  (None, 196, 64)              0         ['global_state[0][0]']        
+ tLayer)                                                                                          
+                                                                                                  
+ prompt_gen_1 (Dense)        (None, 196, 16)              1040      ['broadcast_global[0][0]']    
+                                                                                                  
+ prompt_gen_2 (Dense)        (None, 196, 16)              272       ['prompt_gen_1[0][0]']        
+                                                                                                  
+ prompt_expand (Dense)       (None, 196, 64)              1088      ['prompt_gen_2[0][0]']        
+                                                                                                  
+ prompt_condition (Add)      (None, 196, 64)              0         ['feature_encoder[0][0]',     
+                                                                     'prompt_expand[0][0]']       
+                                                                                                  
+ gat_key (Dense)             (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ gat_query (Dense)           (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ repeat_key (RepeatVector3D  (None, 196, 196, 64)         0         ['gat_key[0][0]']             
+ )                                                                                                
+                                                                                                  
+ repeat_query (RepeatVector  (None, 196, 196, 64)         0         ['gat_query[0][0]']           
+ 3D)                                                                                              
+                                                                                                  
+ transpose_key (TransposeLa  (None, 196, 196, 64)         0         ['repeat_key[0][0]']          
+ yer)                                                                                             
+                                                                                                  
+ attention_scores (Attentio  (None, 196, 196)             0         ['repeat_query[0][0]',        
+ nScores)                                                            'transpose_key[0][0]']       
+                                                                                                  
+ gat_value (Dense)           (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ attention_weights (Softmax  (None, 196, 196)             0         ['attention_scores[0][0]']    
+ Layer)                                                                                           
+                                                                                                  
+ repeat_value (RepeatVector  (None, 196, 196, 64)         0         ['gat_value[0][0]']           
+ 3D)                                                                                              
+                                                                                                  
+ gat_aggregate (GATAggregat  (None, 196, 64)              0         ['attention_weights[0][0]',   
+ e)                                                                  'repeat_value[0][0]']        
+                                                                                                  
+ tf.__operators__.add_3 (TF  (None, 196, 64)              0         ['prompt_condition[0][0]',    
+ OpLambda)                                                           'gat_aggregate[0][0]']       
+                                                                                                  
+ gat_norm (LayerNormalizati  (None, 196, 64)              128       ['tf.__operators__.add_3[0][0]
+ on)                                                                ']                            
+                                                                                                  
+ action_hidden (Dense)       (None, 196, 32)              2080      ['gat_norm[0][0]']            
+                                                                                                  
+ action_base (Dense)         (None, 196, 4)               132       ['action_hidden[0][0]']       
+                                                                                                  
+ adjust_scale (Dense)        (None, 196, 4)               68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ scale_action (Multiply)     (None, 196, 4)               0         ['action_base[0][0]',         
+                                                                     'adjust_scale[0][0]']        
+                                                                                                  
+ adjust_bias (Dense)         (None, 196, 4)               68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 196, 5, 196)]        0         []                            
+ er)                                                                                              
+                                                                                                  
+ grounded_action (Add)       (None, 196, 4)               0         ['scale_action[0][0]',        
+                                                                     'adjust_bias[0][0]']         
+                                                                                                  
+==================================================================================================
+Total params: 19468 (76.05 KB)
+Trainable params: 19468 (76.05 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Start load samples at 1768147292.7268674
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+load_sample for inter 0
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+load_sample for inter 100
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+2026-01-12 00:01:35.981766: W tensorflow/tsl/framework/cpu_allocator_impl.cc:83] Allocation of 2360279040 exceeds 10% of free system memory.
+2026-01-12 00:01:36.508494: W tensorflow/tsl/framework/cpu_allocator_impl.cc:83] Allocation of 2360279040 exceeds 10% of free system memory.
+2026-01-12 00:01:37.010427: W tensorflow/tsl/framework/cpu_allocator_impl.cc:83] Allocation of 2360279040 exceeds 10% of free system memory.
+2026-01-12 00:01:37.781685: W tensorflow/tsl/framework/cpu_allocator_impl.cc:83] Allocation of 2360279040 exceeds 10% of free system memory.
+2026-01-12 00:01:38.890228: W tensorflow/tsl/framework/cpu_allocator_impl.cc:83] Allocation of 2360279040 exceeds 10% of free system memory.
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+update_network_for_agents 1
+update agent 0
+Epoch 1/100
+17/17 - 14s - loss: 0.1994 - val_loss: 0.1868 - 14s/epoch - 832ms/step
+Epoch 2/100
+17/17 - 7s - loss: 0.1852 - val_loss: 0.1854 - 7s/epoch - 385ms/step
+Epoch 3/100
+17/17 - 6s - loss: 0.1828 - val_loss: 0.1841 - 6s/epoch - 378ms/step
+Epoch 4/100
+17/17 - 6s - loss: 0.1813 - val_loss: 0.1838 - 6s/epoch - 378ms/step
+Epoch 5/100
+17/17 - 7s - loss: 0.1805 - val_loss: 0.1829 - 7s/epoch - 384ms/step
+Epoch 6/100
+17/17 - 7s - loss: 0.1798 - val_loss: 0.1828 - 7s/epoch - 426ms/step
+Epoch 7/100
+17/17 - 7s - loss: 0.1794 - val_loss: 0.1826 - 7s/epoch - 424ms/step
+Epoch 8/100
+17/17 - 7s - loss: 0.1791 - val_loss: 0.1824 - 7s/epoch - 424ms/step
+Epoch 9/100
+17/17 - 7s - loss: 0.1788 - val_loss: 0.1823 - 7s/epoch - 425ms/step
+Epoch 10/100
+17/17 - 7s - loss: 0.1786 - val_loss: 0.1823 - 7s/epoch - 407ms/step
+Epoch 11/100
+17/17 - 7s - loss: 0.1784 - val_loss: 0.1823 - 7s/epoch - 413ms/step
+Epoch 12/100
+17/17 - 7s - loss: 0.1783 - val_loss: 0.1823 - 7s/epoch - 413ms/step
+Epoch 13/100
+17/17 - 7s - loss: 0.1782 - val_loss: 0.1824 - 7s/epoch - 415ms/step
+Epoch 14/100
+17/17 - 7s - loss: 0.1779 - val_loss: 0.1824 - 7s/epoch - 418ms/step
+Epoch 15/100
+17/17 - 7s - loss: 0.1777 - val_loss: 0.1825 - 7s/epoch - 414ms/step
+Epoch 16/100
+17/17 - 7s - loss: 0.1775 - val_loss: 0.1825 - 7s/epoch - 418ms/step
+Epoch 17/100
+17/17 - 7s - loss: 0.1773 - val_loss: 0.1826 - 7s/epoch - 400ms/step
+Epoch 18/100
+17/17 - 7s - loss: 0.1772 - val_loss: 0.1826 - 7s/epoch - 399ms/step
+Epoch 19/100
+17/17 - 7s - loss: 0.1771 - val_loss: 0.1826 - 7s/epoch - 400ms/step
+Epoch 20/100
+17/17 - 7s - loss: 0.1771 - val_loss: 0.1826 - 7s/epoch - 399ms/step
+Epoch 21/100
+17/17 - 7s - loss: 0.1770 - val_loss: 0.1826 - 7s/epoch - 408ms/step
+updater_wrapper end
+==============  test evaluation =============
+Model: "model_4"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 196, 32)]            0         []                            
+                                                                                                  
+ feature_encoder (Dense)     (None, 196, 64)              2112      ['feature[0][0]']             
+                                                                                                  
+ global_state (GlobalMeanPo  (None, 1, 64)                0         ['feature_encoder[0][0]']     
+ ol)                                                                                              
+                                                                                                  
+ broadcast_global (Broadcas  (None, 196, 64)              0         ['global_state[0][0]']        
+ tLayer)                                                                                          
+                                                                                                  
+ prompt_gen_1 (Dense)        (None, 196, 16)              1040      ['broadcast_global[0][0]']    
+                                                                                                  
+ prompt_gen_2 (Dense)        (None, 196, 16)              272       ['prompt_gen_1[0][0]']        
+                                                                                                  
+ prompt_expand (Dense)       (None, 196, 64)              1088      ['prompt_gen_2[0][0]']        
+                                                                                                  
+ prompt_condition (Add)      (None, 196, 64)              0         ['feature_encoder[0][0]',     
+                                                                     'prompt_expand[0][0]']       
+                                                                                                  
+ gat_key (Dense)             (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ gat_query (Dense)           (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ repeat_key (RepeatVector3D  (None, 196, 196, 64)         0         ['gat_key[0][0]']             
+ )                                                                                                
+                                                                                                  
+ repeat_query (RepeatVector  (None, 196, 196, 64)         0         ['gat_query[0][0]']           
+ 3D)                                                                                              
+                                                                                                  
+ transpose_key (TransposeLa  (None, 196, 196, 64)         0         ['repeat_key[0][0]']          
+ yer)                                                                                             
+                                                                                                  
+ attention_scores (Attentio  (None, 196, 196)             0         ['repeat_query[0][0]',        
+ nScores)                                                            'transpose_key[0][0]']       
+                                                                                                  
+ gat_value (Dense)           (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ attention_weights (Softmax  (None, 196, 196)             0         ['attention_scores[0][0]']    
+ Layer)                                                                                           
+                                                                                                  
+ repeat_value (RepeatVector  (None, 196, 196, 64)         0         ['gat_value[0][0]']           
+ 3D)                                                                                              
+                                                                                                  
+ gat_aggregate (GATAggregat  (None, 196, 64)              0         ['attention_weights[0][0]',   
+ e)                                                                  'repeat_value[0][0]']        
+                                                                                                  
+ tf.__operators__.add_4 (TF  (None, 196, 64)              0         ['prompt_condition[0][0]',    
+ OpLambda)                                                           'gat_aggregate[0][0]']       
+                                                                                                  
+ gat_norm (LayerNormalizati  (None, 196, 64)              128       ['tf.__operators__.add_4[0][0]
+ on)                                                                ']                            
+                                                                                                  
+ action_hidden (Dense)       (None, 196, 32)              2080      ['gat_norm[0][0]']            
+                                                                                                  
+ action_base (Dense)         (None, 196, 4)               132       ['action_hidden[0][0]']       
+                                                                                                  
+ adjust_scale (Dense)        (None, 196, 4)               68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ scale_action (Multiply)     (None, 196, 4)               0         ['action_base[0][0]',         
+                                                                     'adjust_scale[0][0]']        
+                                                                                                  
+ adjust_bias (Dense)         (None, 196, 4)               68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 196, 5, 196)]        0         []                            
+ er)                                                                                              
+                                                                                                  
+ grounded_action (Add)       (None, 196, 4)               0         ['scale_action[0][0]',        
+                                                                     'adjust_bias[0][0]']         
+                                                                                                  
+==================================================================================================
+Total params: 19468 (76.05 KB)
+Trainable params: 19468 (76.05 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Model: "model_5"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 196, 32)]            0         []                            
+                                                                                                  
+ feature_encoder (Dense)     (None, 196, 64)              2112      ['feature[0][0]']             
+                                                                                                  
+ global_state (GlobalMeanPo  (None, 1, 64)                0         ['feature_encoder[0][0]']     
+ ol)                                                                                              
+                                                                                                  
+ broadcast_global (Broadcas  (None, 196, 64)              0         ['global_state[0][0]']        
+ tLayer)                                                                                          
+                                                                                                  
+ prompt_gen_1 (Dense)        (None, 196, 16)              1040      ['broadcast_global[0][0]']    
+                                                                                                  
+ prompt_gen_2 (Dense)        (None, 196, 16)              272       ['prompt_gen_1[0][0]']        
+                                                                                                  
+ prompt_expand (Dense)       (None, 196, 64)              1088      ['prompt_gen_2[0][0]']        
+                                                                                                  
+ prompt_condition (Add)      (None, 196, 64)              0         ['feature_encoder[0][0]',     
+                                                                     'prompt_expand[0][0]']       
+                                                                                                  
+ gat_key (Dense)             (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ gat_query (Dense)           (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ repeat_key (RepeatVector3D  (None, 196, 196, 64)         0         ['gat_key[0][0]']             
+ )                                                                                                
+                                                                                                  
+ repeat_query (RepeatVector  (None, 196, 196, 64)         0         ['gat_query[0][0]']           
+ 3D)                                                                                              
+                                                                                                  
+ transpose_key (TransposeLa  (None, 196, 196, 64)         0         ['repeat_key[0][0]']          
+ yer)                                                                                             
+                                                                                                  
+ attention_scores (Attentio  (None, 196, 196)             0         ['repeat_query[0][0]',        
+ nScores)                                                            'transpose_key[0][0]']       
+                                                                                                  
+ gat_value (Dense)           (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ attention_weights (Softmax  (None, 196, 196)             0         ['attention_scores[0][0]']    
+ Layer)                                                                                           
+                                                                                                  
+ repeat_value (RepeatVector  (None, 196, 196, 64)         0         ['gat_value[0][0]']           
+ 3D)                                                                                              
+                                                                                                  
+ gat_aggregate (GATAggregat  (None, 196, 64)              0         ['attention_weights[0][0]',   
+ e)                                                                  'repeat_value[0][0]']        
+                                                                                                  
+ tf.__operators__.add_5 (TF  (None, 196, 64)              0         ['prompt_condition[0][0]',    
+ OpLambda)                                                           'gat_aggregate[0][0]']       
+                                                                                                  
+ gat_norm (LayerNormalizati  (None, 196, 64)              128       ['tf.__operators__.add_5[0][0]
+ on)                                                                ']                            
+                                                                                                  
+ action_hidden (Dense)       (None, 196, 32)              2080      ['gat_norm[0][0]']            
+                                                                                                  
+ action_base (Dense)         (None, 196, 4)               132       ['action_hidden[0][0]']       
+                                                                                                  
+ adjust_scale (Dense)        (None, 196, 4)               68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ scale_action (Multiply)     (None, 196, 4)               0         ['action_base[0][0]',         
+                                                                     'adjust_scale[0][0]']        
+                                                                                                  
+ adjust_bias (Dense)         (None, 196, 4)               68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 196, 5, 196)]        0         []                            
+ er)                                                                                              
+                                                                                                  
+ grounded_action (Add)       (None, 196, 4)               0         ['scale_action[0][0]',        
+                                                                     'adjust_bias[0][0]']         
+                                                                                                  
+==================================================================================================
+Total params: 19468 (76.05 KB)
+Trainable params: 19468 (76.05 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+succeed in loading model round_0_inter_0
+ ============= self.eng.reset() to be implemented ==========
+============== error occurs in model_test ============
+Generator time:  455.9020359516144
+Making samples time: 40.211586236953735
+update_network time: 178.19408321380615
+test_evaluation time: 2.0130577087402344
+round 0 ends, total_time: 676.3208084106445
+round 1 starts
+==============  generator =============
+succeed in loading model round_0_inter_0
+succeed in loading model round_0_inter_0
+Create intersection agent time:  0.6314859390258789
+make generator
+ ============= self.eng.reset() to be implemented ==========
+time: 0.0
+Step time:  0.7717251777648926
+time: 0.0, running_time: 0.8026385307312012
+time: 15.0
+Step time:  0.8655369281768799
+time: 15.0, running_time: 0.9108285903930664
+time: 30.0
+Step time:  0.8348701000213623
+time: 30.0, running_time: 0.8703155517578125
+time: 45.0
+Step time:  1.3329029083251953
+time: 45.0, running_time: 1.3704125881195068
+time: 60.0
+Step time:  0.7020735740661621
+time: 60.0, running_time: 0.7333500385284424
+time: 75.0
+Step time:  0.5802638530731201
+time: 75.0, running_time: 0.6098201274871826
+time: 90.0
+Step time:  0.7505452632904053
+time: 90.0, running_time: 0.7809138298034668
+time: 105.0
+Step time:  0.9122099876403809
+time: 105.0, running_time: 0.9424831867218018
+time: 120.0
+Step time:  0.9531416893005371
+time: 120.0, running_time: 0.9811587333679199
+time: 135.0
+Step time:  1.0578556060791016
+time: 135.0, running_time: 1.1204209327697754
+time: 150.0
+Step time:  0.6829004287719727
+time: 150.0, running_time: 0.7128970623016357
+time: 165.0
+Step time:  0.738128662109375
+time: 165.0, running_time: 0.7659482955932617
+time: 180.0
+Step time:  0.6787285804748535
+time: 180.0, running_time: 0.7063143253326416
+time: 195.0
+Step time:  0.6983702182769775
+time: 195.0, running_time: 0.7265701293945312
+time: 210.0
+Step time:  0.6838943958282471
+time: 210.0, running_time: 0.7138264179229736
+time: 225.0
+Step time:  0.6920664310455322
+time: 225.0, running_time: 0.7199981212615967
+time: 240.0
+Step time:  0.6988773345947266
+time: 240.0, running_time: 0.7260003089904785
+time: 255.0
+Step time:  0.6975338459014893
+time: 255.0, running_time: 0.7262892723083496
+time: 270.0
+Step time:  0.6836023330688477
+time: 270.0, running_time: 0.710843563079834
+time: 285.0
+Step time:  0.7011575698852539
+time: 285.0, running_time: 0.728797197341919
+time: 300.0
+Step time:  0.6991109848022461
+time: 300.0, running_time: 0.7270450592041016
+time: 315.0
+Step time:  0.7256467342376709
+time: 315.0, running_time: 0.7648675441741943
+time: 330.0
+Step time:  0.7163510322570801
+time: 330.0, running_time: 0.7542459964752197
+time: 345.0
+Step time:  0.7196273803710938
+time: 345.0, running_time: 0.7508184909820557
+time: 360.0
+Step time:  0.6990640163421631
+time: 360.0, running_time: 0.7286393642425537
+time: 375.0
+Step time:  0.738215446472168
+time: 375.0, running_time: 0.7674880027770996
+time: 390.0
+Step time:  6.268980264663696
+time: 390.0, running_time: 6.298327207565308
+time: 405.0
+Step time:  0.7087459564208984
+time: 405.0, running_time: 0.7384979724884033
+time: 420.0
+Step time:  0.6432192325592041
+time: 420.0, running_time: 0.6712179183959961
+time: 435.0
+Step time:  0.7533953189849854
+time: 435.0, running_time: 0.7815358638763428
+time: 450.0
+Step time:  0.759422779083252
+time: 450.0, running_time: 0.7886784076690674
+time: 465.0
+Step time:  0.7339296340942383
+time: 465.0, running_time: 0.7622771263122559
+time: 480.0
+Step time:  0.743133544921875
+time: 480.0, running_time: 0.771021842956543
+time: 495.0
+Step time:  0.7650933265686035
+time: 495.0, running_time: 0.7928776741027832
+time: 510.0
+Step time:  0.6306023597717285
+time: 510.0, running_time: 0.6585466861724854
+time: 525.0
+Step time:  0.7564394474029541
+time: 525.0, running_time: 0.7844200134277344
+time: 540.0
+Step time:  0.7966289520263672
+time: 540.0, running_time: 0.8293311595916748
+time: 555.0
+Step time:  0.785923957824707
+time: 555.0, running_time: 0.8167877197265625
+time: 570.0
+Step time:  0.789172887802124
+time: 570.0, running_time: 0.8200736045837402
+time: 585.0
+Step time:  0.7971274852752686
+time: 585.0, running_time: 0.8251125812530518
+time: 600.0
+Step time:  0.6672496795654297
+time: 600.0, running_time: 0.6954822540283203
+time: 615.0
+Step time:  1.0135364532470703
+time: 615.0, running_time: 1.043017864227295
+time: 630.0
+Step time:  1.0116186141967773
+time: 630.0, running_time: 1.0404589176177979
+time: 645.0
+Step time:  1.02777099609375
+time: 645.0, running_time: 1.0657873153686523
+time: 660.0
+Step time:  1.0138206481933594
+time: 660.0, running_time: 1.0422301292419434
+time: 675.0
+Step time:  1.0287754535675049
+time: 675.0, running_time: 1.0641651153564453
+time: 690.0
+Step time:  1.0472023487091064
+time: 690.0, running_time: 1.0758228302001953
+time: 705.0
+Step time:  1.0127058029174805
+time: 705.0, running_time: 1.047560214996338
+time: 720.0
+Step time:  0.7716400623321533
+time: 720.0, running_time: 0.799546480178833
+time: 735.0
+Step time:  0.7590925693511963
+time: 735.0, running_time: 0.786480188369751
+time: 750.0
+Step time:  1.179401159286499
+time: 750.0, running_time: 1.2099554538726807
+time: 765.0
+Step time:  1.11381196975708
+time: 765.0, running_time: 1.1421747207641602
+time: 780.0
+Step time:  1.1093871593475342
+time: 780.0, running_time: 1.1387097835540771
+time: 795.0
+Step time:  1.0753850936889648
+time: 795.0, running_time: 1.105285406112671
+time: 810.0
+Step time:  1.0820918083190918
+time: 810.0, running_time: 1.1195430755615234
+time: 825.0
+Step time:  1.1103966236114502
+time: 825.0, running_time: 1.1412367820739746
+time: 840.0
+Step time:  1.0960028171539307
+time: 840.0, running_time: 1.1243517398834229
+time: 855.0
+Step time:  1.2041418552398682
+time: 855.0, running_time: 1.2319207191467285
+time: 870.0
+Step time:  8.26335883140564
+time: 870.0, running_time: 8.303403615951538
+time: 885.0
+Step time:  1.0442485809326172
+time: 885.0, running_time: 1.074911117553711
+time: 900.0
+Step time:  0.9477705955505371
+time: 900.0, running_time: 0.9824321269989014
+time: 915.0
+Step time:  1.1048920154571533
+time: 915.0, running_time: 1.1394476890563965
+time: 930.0
+Step time:  1.1010501384735107
+time: 930.0, running_time: 1.1388580799102783
+time: 945.0
+Step time:  1.0968239307403564
+time: 945.0, running_time: 1.1358599662780762
+time: 960.0
+Step time:  1.1163430213928223
+time: 960.0, running_time: 1.1495890617370605
+time: 975.0
+Step time:  1.1267361640930176
+time: 975.0, running_time: 1.1546249389648438
+time: 990.0
+Step time:  1.157801628112793
+time: 990.0, running_time: 1.189957857131958
+time: 1005.0
+Step time:  1.2826392650604248
+time: 1005.0, running_time: 1.3105919361114502
+time: 1020.0
+Step time:  1.1495554447174072
+time: 1020.0, running_time: 1.1888127326965332
+time: 1035.0
+Step time:  1.1820611953735352
+time: 1035.0, running_time: 1.226470708847046
+time: 1050.0
+Step time:  1.1412816047668457
+time: 1050.0, running_time: 1.171463966369629
+time: 1065.0
+Step time:  0.9127140045166016
+time: 1065.0, running_time: 0.9426631927490234
+time: 1080.0
+Step time:  1.1854641437530518
+time: 1080.0, running_time: 1.2155258655548096
+time: 1095.0
+Step time:  1.1727805137634277
+time: 1095.0, running_time: 1.2014167308807373
+time: 1110.0
+Step time:  1.2133843898773193
+time: 1110.0, running_time: 1.2414402961730957
+time: 1125.0
+Step time:  1.2976553440093994
+time: 1125.0, running_time: 1.3330719470977783
+time: 1140.0
+Step time:  1.2329366207122803
+time: 1140.0, running_time: 1.2614483833312988
+time: 1155.0
+Step time:  1.1786375045776367
+time: 1155.0, running_time: 1.2076854705810547
+time: 1170.0
+Step time:  1.165811538696289
+time: 1170.0, running_time: 1.1988203525543213
+time: 1185.0
+Step time:  1.203810214996338
+time: 1185.0, running_time: 1.2463150024414062
+time: 1200.0
+Step time:  1.1860685348510742
+time: 1200.0, running_time: 1.2167353630065918
+time: 1215.0
+Step time:  1.222334861755371
+time: 1215.0, running_time: 1.2527027130126953
+time: 1230.0
+Step time:  1.3524794578552246
+time: 1230.0, running_time: 1.3924705982208252
+time: 1245.0
+Step time:  1.2303926944732666
+time: 1245.0, running_time: 1.2585968971252441
+time: 1260.0
+Step time:  1.204843521118164
+time: 1260.0, running_time: 1.2364685535430908
+time: 1275.0
+Step time:  1.2375335693359375
+time: 1275.0, running_time: 1.275702953338623
+time: 1290.0
+Step time:  1.2390356063842773
+time: 1290.0, running_time: 1.2670552730560303
+time: 1305.0
+Step time:  1.23091721534729
+time: 1305.0, running_time: 1.270571231842041
+time: 1320.0
+Step time:  1.2495875358581543
+time: 1320.0, running_time: 1.2800254821777344
+time: 1335.0
+Step time:  1.3735198974609375
+time: 1335.0, running_time: 1.410841941833496
+time: 1350.0
+Step time:  1.223154067993164
+time: 1350.0, running_time: 1.251392126083374
+time: 1365.0
+Step time:  1.2293953895568848
+time: 1365.0, running_time: 1.2645597457885742
+time: 1380.0
+Step time:  1.2187602519989014
+time: 1380.0, running_time: 1.2523720264434814
+time: 1395.0
+Step time:  1.2722692489624023
+time: 1395.0, running_time: 1.3006877899169922
+time: 1410.0
+Step time:  9.58975100517273
+time: 1410.0, running_time: 9.620327234268188
+time: 1425.0
+Step time:  1.2956206798553467
+time: 1425.0, running_time: 1.3326835632324219
+time: 1440.0
+Step time:  1.41373610496521
+time: 1440.0, running_time: 1.4416594505310059
+time: 1455.0
+Step time:  1.277775764465332
+time: 1455.0, running_time: 1.3098444938659668
+time: 1470.0
+Step time:  1.2821788787841797
+time: 1470.0, running_time: 1.3175649642944336
+time: 1485.0
+Step time:  1.063561201095581
+time: 1485.0, running_time: 1.097242832183838
+time: 1500.0
+Step time:  1.306180477142334
+time: 1500.0, running_time: 1.3345494270324707
+time: 1515.0
+Step time:  1.300591230392456
+time: 1515.0, running_time: 1.3329524993896484
+time: 1530.0
+Step time:  1.2454609870910645
+time: 1530.0, running_time: 1.282810926437378
+time: 1545.0
+Step time:  1.4923582077026367
+time: 1545.0, running_time: 1.5226190090179443
+time: 1560.0
+Step time:  1.2940328121185303
+time: 1560.0, running_time: 1.3219833374023438
+time: 1575.0
+Step time:  1.296924114227295
+time: 1575.0, running_time: 1.3289077281951904
+time: 1590.0
+Step time:  1.2854101657867432
+time: 1590.0, running_time: 1.3251957893371582
+time: 1605.0
+Step time:  1.3184871673583984
+time: 1605.0, running_time: 1.3495466709136963
+time: 1620.0
+Step time:  1.348785400390625
+time: 1620.0, running_time: 1.3770489692687988
+time: 1635.0
+Step time:  1.3758447170257568
+time: 1635.0, running_time: 1.4036307334899902
+time: 1650.0
+Step time:  1.3915002346038818
+time: 1650.0, running_time: 1.420922040939331
+time: 1665.0
+Step time:  1.344897985458374
+time: 1665.0, running_time: 1.37520432472229
+time: 1680.0
+Step time:  1.3378911018371582
+time: 1680.0, running_time: 1.367650032043457
+time: 1695.0
+Step time:  1.2994029521942139
+time: 1695.0, running_time: 1.3299932479858398
+time: 1710.0
+Step time:  1.362154483795166
+time: 1710.0, running_time: 1.4089572429656982
+time: 1725.0
+Step time:  1.3305590152740479
+time: 1725.0, running_time: 1.3608276844024658
+time: 1740.0
+Step time:  1.470144271850586
+time: 1740.0, running_time: 1.506737470626831
+time: 1755.0
+Step time:  1.3528835773468018
+time: 1755.0, running_time: 1.3816847801208496
+time: 1770.0
+Step time:  1.3460979461669922
+time: 1770.0, running_time: 1.3744776248931885
+time: 1785.0
+Step time:  1.343280553817749
+time: 1785.0, running_time: 1.371814250946045
+time: 1800.0
+Step time:  1.3580443859100342
+time: 1800.0, running_time: 1.3907268047332764
+time: 1815.0
+Step time:  1.3775827884674072
+time: 1815.0, running_time: 1.4073853492736816
+time: 1830.0
+Step time:  1.5435130596160889
+time: 1830.0, running_time: 1.5718090534210205
+time: 1845.0
+Step time:  1.397599220275879
+time: 1845.0, running_time: 1.4367129802703857
+time: 1860.0
+Step time:  1.3865957260131836
+time: 1860.0, running_time: 1.4161462783813477
+time: 1875.0
+Step time:  1.3849852085113525
+time: 1875.0, running_time: 1.4129576683044434
+time: 1890.0
+Step time:  1.352492332458496
+time: 1890.0, running_time: 1.380751371383667
+time: 1905.0
+Step time:  1.3901779651641846
+time: 1905.0, running_time: 1.4197590351104736
+time: 1920.0
+Step time:  1.5222172737121582
+time: 1920.0, running_time: 1.5566270351409912
+time: 1935.0
+Step time:  1.3973402976989746
+time: 1935.0, running_time: 1.433946132659912
+time: 1950.0
+Step time:  1.4227726459503174
+time: 1950.0, running_time: 1.4530768394470215
+time: 1965.0
+Step time:  1.4279019832611084
+time: 1965.0, running_time: 1.4581995010375977
+time: 1980.0
+Step time:  10.950266361236572
+time: 1980.0, running_time: 10.996675968170166
+time: 1995.0
+Step time:  1.4549226760864258
+time: 1995.0, running_time: 1.4851043224334717
+time: 2010.0
+Step time:  1.4529197216033936
+time: 2010.0, running_time: 1.4859097003936768
+time: 2025.0
+Step time:  1.0722863674163818
+time: 2025.0, running_time: 1.1001091003417969
+time: 2040.0
+Step time:  1.0748906135559082
+time: 2040.0, running_time: 1.10264253616333
+time: 2055.0
+Step time:  1.0935523509979248
+time: 2055.0, running_time: 1.1214344501495361
+time: 2070.0
+Step time:  1.0886175632476807
+time: 2070.0, running_time: 1.1183600425720215
+time: 2085.0
+Step time:  1.164834976196289
+time: 2085.0, running_time: 1.19319486618042
+time: 2100.0
+Step time:  1.133316993713379
+time: 2100.0, running_time: 1.1610620021820068
+time: 2115.0
+Step time:  1.121772050857544
+time: 2115.0, running_time: 1.1494715213775635
+time: 2130.0
+Step time:  1.114382028579712
+time: 2130.0, running_time: 1.1427576541900635
+time: 2145.0
+Step time:  0.9001898765563965
+time: 2145.0, running_time: 0.9278440475463867
+time: 2160.0
+Step time:  1.155839443206787
+time: 2160.0, running_time: 1.1837835311889648
+time: 2175.0
+Step time:  1.1281733512878418
+time: 2175.0, running_time: 1.1567211151123047
+time: 2190.0
+Step time:  1.1737234592437744
+time: 2190.0, running_time: 1.2012372016906738
+time: 2205.0
+Step time:  1.163431167602539
+time: 2205.0, running_time: 1.191187858581543
+time: 2220.0
+Step time:  1.1448729038238525
+time: 2220.0, running_time: 1.1726329326629639
+time: 2235.0
+Step time:  1.1540250778198242
+time: 2235.0, running_time: 1.1814687252044678
+time: 2250.0
+Step time:  1.1826231479644775
+time: 2250.0, running_time: 1.2105600833892822
+time: 2265.0
+Step time:  1.1503088474273682
+time: 2265.0, running_time: 1.1779942512512207
+time: 2280.0
+Step time:  1.1940300464630127
+time: 2280.0, running_time: 1.2225983142852783
+time: 2295.0
+Step time:  1.1561334133148193
+time: 2295.0, running_time: 1.1840155124664307
+time: 2310.0
+Step time:  1.1715521812438965
+time: 2310.0, running_time: 1.1993026733398438
+time: 2325.0
+Step time:  1.2269039154052734
+time: 2325.0, running_time: 1.254863977432251
+time: 2340.0
+Step time:  1.3287391662597656
+time: 2340.0, running_time: 1.356698751449585
+time: 2355.0
+Step time:  1.30413818359375
+time: 2355.0, running_time: 1.3324205875396729
+time: 2370.0
+Step time:  1.2631456851959229
+time: 2370.0, running_time: 1.2911734580993652
+time: 2385.0
+Step time:  1.1782968044281006
+time: 2385.0, running_time: 1.2063205242156982
+time: 2400.0
+Step time:  1.186579704284668
+time: 2400.0, running_time: 1.214331865310669
+time: 2415.0
+Step time:  1.198110580444336
+time: 2415.0, running_time: 1.225492238998413
+time: 2430.0
+Step time:  1.2095062732696533
+time: 2430.0, running_time: 1.2374327182769775
+time: 2445.0
+Step time:  1.210357904434204
+time: 2445.0, running_time: 1.2434532642364502
+time: 2460.0
+Step time:  1.2707998752593994
+time: 2460.0, running_time: 1.2988996505737305
+time: 2475.0
+Step time:  1.2625298500061035
+time: 2475.0, running_time: 1.2905340194702148
+time: 2490.0
+Step time:  1.2376549243927002
+time: 2490.0, running_time: 1.2658352851867676
+time: 2505.0
+Step time:  1.2130210399627686
+time: 2505.0, running_time: 1.241309404373169
+time: 2520.0
+Step time:  1.2136032581329346
+time: 2520.0, running_time: 1.2418162822723389
+time: 2535.0
+Step time:  1.2592685222625732
+time: 2535.0, running_time: 1.2894604206085205
+time: 2550.0
+Step time:  1.2082622051239014
+time: 2550.0, running_time: 1.2431519031524658
+time: 2565.0
+Step time:  1.2327613830566406
+time: 2565.0, running_time: 1.260460615158081
+time: 2580.0
+Step time:  1.225853443145752
+time: 2580.0, running_time: 1.2537257671356201
+time: 2595.0
+Step time:  1.221914291381836
+time: 2595.0, running_time: 1.2497859001159668
+time: 2610.0
+Step time:  1.2483127117156982
+time: 2610.0, running_time: 1.2758612632751465
+time: 2625.0
+Step time:  1.260063886642456
+time: 2625.0, running_time: 1.2877955436706543
+time: 2640.0
+Step time:  11.285970687866211
+time: 2640.0, running_time: 11.314070701599121
+time: 2655.0
+Step time:  1.3755934238433838
+time: 2655.0, running_time: 1.4043586254119873
+time: 2670.0
+Step time:  1.114344596862793
+time: 2670.0, running_time: 1.1470510959625244
+time: 2685.0
+Step time:  1.0222711563110352
+time: 2685.0, running_time: 1.0499138832092285
+time: 2700.0
+Step time:  1.257669448852539
+time: 2700.0, running_time: 1.2861695289611816
+time: 2715.0
+Step time:  1.2458128929138184
+time: 2715.0, running_time: 1.2737679481506348
+time: 2730.0
+Step time:  1.2574656009674072
+time: 2730.0, running_time: 1.2871747016906738
+time: 2745.0
+Step time:  1.2858881950378418
+time: 2745.0, running_time: 1.3141515254974365
+time: 2760.0
+Step time:  1.2611260414123535
+time: 2760.0, running_time: 1.288811206817627
+time: 2775.0
+Step time:  1.264798879623413
+time: 2775.0, running_time: 1.2927677631378174
+time: 2790.0
+Step time:  1.2992298603057861
+time: 2790.0, running_time: 1.3287231922149658
+time: 2805.0
+Step time:  1.2554969787597656
+time: 2805.0, running_time: 1.2834877967834473
+time: 2820.0
+Step time:  1.2534949779510498
+time: 2820.0, running_time: 1.2814338207244873
+time: 2835.0
+Step time:  1.2883484363555908
+time: 2835.0, running_time: 1.316112995147705
+time: 2850.0
+Step time:  1.2607851028442383
+time: 2850.0, running_time: 1.2887701988220215
+time: 2865.0
+Step time:  1.2930328845977783
+time: 2865.0, running_time: 1.3207287788391113
+time: 2880.0
+Step time:  1.3040430545806885
+time: 2880.0, running_time: 1.331862211227417
+time: 2895.0
+Step time:  1.3019583225250244
+time: 2895.0, running_time: 1.3298406600952148
+time: 2910.0
+Step time:  1.0777602195739746
+time: 2910.0, running_time: 1.1057746410369873
+time: 2925.0
+Step time:  1.0786933898925781
+time: 2925.0, running_time: 1.1064305305480957
+time: 2940.0
+Step time:  1.3238587379455566
+time: 2940.0, running_time: 1.3547325134277344
+time: 2955.0
+Step time:  1.319713830947876
+time: 2955.0, running_time: 1.347188949584961
+time: 2970.0
+Step time:  1.3324918746948242
+time: 2970.0, running_time: 1.360515832901001
+time: 2985.0
+Step time:  1.3226332664489746
+time: 2985.0, running_time: 1.3526358604431152
+time: 3000.0
+Step time:  1.328660249710083
+time: 3000.0, running_time: 1.3586506843566895
+time: 3015.0
+Step time:  1.3308167457580566
+time: 3015.0, running_time: 1.360957145690918
+time: 3030.0
+Step time:  1.349261999130249
+time: 3030.0, running_time: 1.3774583339691162
+time: 3045.0
+Step time:  1.332862377166748
+time: 3045.0, running_time: 1.360630750656128
+time: 3060.0
+Step time:  1.3099308013916016
+time: 3060.0, running_time: 1.3376896381378174
+time: 3075.0
+Step time:  1.3601961135864258
+time: 3075.0, running_time: 1.3905348777770996
+time: 3090.0
+Step time:  1.3704442977905273
+time: 3090.0, running_time: 1.3984110355377197
+time: 3105.0
+Step time:  1.497302770614624
+time: 3105.0, running_time: 1.5298655033111572
+time: 3120.0
+Step time:  1.2783043384552002
+time: 3120.0, running_time: 1.3062529563903809
+time: 3135.0
+Step time:  1.4705286026000977
+time: 3135.0, running_time: 1.49855375289917
+time: 3150.0
+Step time:  1.4563822746276855
+time: 3150.0, running_time: 1.4863629341125488
+time: 3165.0
+Step time:  1.3461294174194336
+time: 3165.0, running_time: 1.378129005432129
+time: 3180.0
+Step time:  1.3647401332855225
+time: 3180.0, running_time: 1.393287181854248
+time: 3195.0
+Step time:  1.36323881149292
+time: 3195.0, running_time: 1.3916192054748535
+time: 3210.0
+Step time:  1.3953347206115723
+time: 3210.0, running_time: 1.4238109588623047
+time: 3225.0
+Step time:  1.3982300758361816
+time: 3225.0, running_time: 1.4267845153808594
+time: 3240.0
+Step time:  1.3517470359802246
+time: 3240.0, running_time: 1.3800740242004395
+time: 3255.0
+Step time:  1.4243054389953613
+time: 3255.0, running_time: 1.4568393230438232
+time: 3270.0
+Step time:  1.389153242111206
+time: 3270.0, running_time: 1.4175996780395508
+time: 3285.0
+Step time:  1.4057879447937012
+time: 3285.0, running_time: 1.4337506294250488
+time: 3300.0
+Step time:  1.4202444553375244
+time: 3300.0, running_time: 1.4491603374481201
+time: 3315.0
+Step time:  1.4212329387664795
+time: 3315.0, running_time: 1.4520139694213867
+time: 3330.0
+Step time:  1.1725752353668213
+time: 3330.0, running_time: 1.2066969871520996
+time: 3345.0
+Step time:  1.350738525390625
+time: 3345.0, running_time: 1.379948616027832
+time: 3360.0
+Step time:  12.49985384941101
+time: 3360.0, running_time: 12.529313087463379
+time: 3375.0
+Step time:  1.3873848915100098
+time: 3375.0, running_time: 1.4151461124420166
+time: 3390.0
+Step time:  1.3795485496520996
+time: 3390.0, running_time: 1.4131298065185547
+time: 3405.0
+Step time:  1.3854644298553467
+time: 3405.0, running_time: 1.4148733615875244
+time: 3420.0
+Step time:  1.4108095169067383
+time: 3420.0, running_time: 1.4443156719207764
+time: 3435.0
+Step time:  1.4229001998901367
+time: 3435.0, running_time: 1.4510176181793213
+time: 3450.0
+Step time:  1.4143598079681396
+time: 3450.0, running_time: 1.4422450065612793
+time: 3465.0
+Step time:  1.3890953063964844
+time: 3465.0, running_time: 1.4166522026062012
+time: 3480.0
+Step time:  1.427156925201416
+time: 3480.0, running_time: 1.4552392959594727
+time: 3495.0
+Step time:  1.396453857421875
+time: 3495.0, running_time: 1.4242446422576904
+time: 3510.0
+Step time:  1.413039207458496
+time: 3510.0, running_time: 1.440770149230957
+time: 3525.0
+Step time:  1.531728744506836
+time: 3525.0, running_time: 1.5596489906311035
+time: 3540.0
+Step time:  1.5671720504760742
+time: 3540.0, running_time: 1.5954999923706055
+time: 3555.0
+Step time:  1.5513112545013428
+time: 3555.0, running_time: 1.5797462463378906
+time: 3570.0
+Step time:  1.511183500289917
+time: 3570.0, running_time: 1.5393710136413574
+time: 3585.0
+Step time:  1.4729387760162354
+time: 3585.0, running_time: 1.5010433197021484
+start logging.......................
+before
+/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/site-packages/keras/src/engine/training.py:3000: UserWarning: You are saving your model as an HDF5 file via `model.save()`. This file format is considered legacy. We recommend using instead the native Keras format, e.g. `model.save('my_model.keras')`.
+  saving_api.save_model(
+end
+before
+Batch log for inter  100
+Batch log for inter  0
+end
+before join
+end join
+============== cityflow process end ===============
+reset_env_time:  1.1341960430145264
+running_time:  340.5586197376251
+log_time:  16.65426778793335
+generator_wrapper end
+==============  make samples =============
+generator_0
+Load data for system in  generator_0
+make reward for inter 0 in folder generator_0
+make reward for inter 100 in folder generator_0
+==============  update network =============
+Number of agents:  1
+succeed in loading model round_0_inter_0
+succeed in loading model round_0_inter_0
+Start load samples at 1768147882.7416372
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+load_sample for inter 0
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+load_sample for inter 100
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+update_network_for_agents 1
+update agent 0
+Epoch 1/100
+34/34 - 15s - loss: 0.0990 - val_loss: 0.0944 - 15s/epoch - 448ms/step
+Epoch 2/100
+34/34 - 13s - loss: 0.0932 - val_loss: 0.0937 - 13s/epoch - 387ms/step
+Epoch 3/100
+34/34 - 13s - loss: 0.0927 - val_loss: 0.0938 - 13s/epoch - 388ms/step
+Epoch 4/100
+34/34 - 13s - loss: 0.0924 - val_loss: 0.0932 - 13s/epoch - 384ms/step
+Epoch 5/100
+34/34 - 13s - loss: 0.0921 - val_loss: 0.0931 - 13s/epoch - 380ms/step
+Epoch 6/100
+34/34 - 13s - loss: 0.0920 - val_loss: 0.0928 - 13s/epoch - 377ms/step
+Epoch 7/100
+34/34 - 13s - loss: 0.0920 - val_loss: 0.0929 - 13s/epoch - 381ms/step
+Epoch 8/100
+34/34 - 14s - loss: 0.0921 - val_loss: 0.0928 - 14s/epoch - 405ms/step
+Epoch 9/100
+34/34 - 14s - loss: 0.0922 - val_loss: 0.0931 - 14s/epoch - 424ms/step
+Epoch 10/100
+34/34 - 14s - loss: 0.0923 - val_loss: 0.0934 - 14s/epoch - 405ms/step
+Epoch 11/100
+34/34 - 14s - loss: 0.0922 - val_loss: 0.0935 - 14s/epoch - 413ms/step
+Epoch 12/100
+34/34 - 14s - loss: 0.0920 - val_loss: 0.0933 - 14s/epoch - 414ms/step
+Epoch 13/100
+34/34 - 14s - loss: 0.0918 - val_loss: 0.0934 - 14s/epoch - 416ms/step
+Epoch 14/100
+34/34 - 14s - loss: 0.0916 - val_loss: 0.0933 - 14s/epoch - 409ms/step
+Epoch 15/100
+34/34 - 14s - loss: 0.0914 - val_loss: 0.0934 - 14s/epoch - 413ms/step
+Epoch 16/100
+34/34 - 15s - loss: 0.0913 - val_loss: 0.0933 - 15s/epoch - 439ms/step
+Epoch 17/100
+34/34 - 16s - loss: 0.0911 - val_loss: 0.0935 - 16s/epoch - 482ms/step
+Epoch 18/100
+34/34 - 14s - loss: 0.0910 - val_loss: 0.0933 - 14s/epoch - 411ms/step
+updater_wrapper end
+==============  test evaluation =============
+Model: "model_6"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 196, 32)]            0         []                            
+                                                                                                  
+ feature_encoder (Dense)     (None, 196, 64)              2112      ['feature[0][0]']             
+                                                                                                  
+ global_state (GlobalMeanPo  (None, 1, 64)                0         ['feature_encoder[0][0]']     
+ ol)                                                                                              
+                                                                                                  
+ broadcast_global (Broadcas  (None, 196, 64)              0         ['global_state[0][0]']        
+ tLayer)                                                                                          
+                                                                                                  
+ prompt_gen_1 (Dense)        (None, 196, 16)              1040      ['broadcast_global[0][0]']    
+                                                                                                  
+ prompt_gen_2 (Dense)        (None, 196, 16)              272       ['prompt_gen_1[0][0]']        
+                                                                                                  
+ prompt_expand (Dense)       (None, 196, 64)              1088      ['prompt_gen_2[0][0]']        
+                                                                                                  
+ prompt_condition (Add)      (None, 196, 64)              0         ['feature_encoder[0][0]',     
+                                                                     'prompt_expand[0][0]']       
+                                                                                                  
+ gat_key (Dense)             (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ gat_query (Dense)           (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ repeat_key (RepeatVector3D  (None, 196, 196, 64)         0         ['gat_key[0][0]']             
+ )                                                                                                
+                                                                                                  
+ repeat_query (RepeatVector  (None, 196, 196, 64)         0         ['gat_query[0][0]']           
+ 3D)                                                                                              
+                                                                                                  
+ transpose_key (TransposeLa  (None, 196, 196, 64)         0         ['repeat_key[0][0]']          
+ yer)                                                                                             
+                                                                                                  
+ attention_scores (Attentio  (None, 196, 196)             0         ['repeat_query[0][0]',        
+ nScores)                                                            'transpose_key[0][0]']       
+                                                                                                  
+ gat_value (Dense)           (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ attention_weights (Softmax  (None, 196, 196)             0         ['attention_scores[0][0]']    
+ Layer)                                                                                           
+                                                                                                  
+ repeat_value (RepeatVector  (None, 196, 196, 64)         0         ['gat_value[0][0]']           
+ 3D)                                                                                              
+                                                                                                  
+ gat_aggregate (GATAggregat  (None, 196, 64)              0         ['attention_weights[0][0]',   
+ e)                                                                  'repeat_value[0][0]']        
+                                                                                                  
+ tf.__operators__.add_6 (TF  (None, 196, 64)              0         ['prompt_condition[0][0]',    
+ OpLambda)                                                           'gat_aggregate[0][0]']       
+                                                                                                  
+ gat_norm (LayerNormalizati  (None, 196, 64)              128       ['tf.__operators__.add_6[0][0]
+ on)                                                                ']                            
+                                                                                                  
+ action_hidden (Dense)       (None, 196, 32)              2080      ['gat_norm[0][0]']            
+                                                                                                  
+ action_base (Dense)         (None, 196, 4)               132       ['action_hidden[0][0]']       
+                                                                                                  
+ adjust_scale (Dense)        (None, 196, 4)               68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ scale_action (Multiply)     (None, 196, 4)               0         ['action_base[0][0]',         
+                                                                     'adjust_scale[0][0]']        
+                                                                                                  
+ adjust_bias (Dense)         (None, 196, 4)               68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 196, 5, 196)]        0         []                            
+ er)                                                                                              
+                                                                                                  
+ grounded_action (Add)       (None, 196, 4)               0         ['scale_action[0][0]',        
+                                                                     'adjust_bias[0][0]']         
+                                                                                                  
+==================================================================================================
+Total params: 19468 (76.05 KB)
+Trainable params: 19468 (76.05 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Model: "model_7"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 196, 32)]            0         []                            
+                                                                                                  
+ feature_encoder (Dense)     (None, 196, 64)              2112      ['feature[0][0]']             
+                                                                                                  
+ global_state (GlobalMeanPo  (None, 1, 64)                0         ['feature_encoder[0][0]']     
+ ol)                                                                                              
+                                                                                                  
+ broadcast_global (Broadcas  (None, 196, 64)              0         ['global_state[0][0]']        
+ tLayer)                                                                                          
+                                                                                                  
+ prompt_gen_1 (Dense)        (None, 196, 16)              1040      ['broadcast_global[0][0]']    
+                                                                                                  
+ prompt_gen_2 (Dense)        (None, 196, 16)              272       ['prompt_gen_1[0][0]']        
+                                                                                                  
+ prompt_expand (Dense)       (None, 196, 64)              1088      ['prompt_gen_2[0][0]']        
+                                                                                                  
+ prompt_condition (Add)      (None, 196, 64)              0         ['feature_encoder[0][0]',     
+                                                                     'prompt_expand[0][0]']       
+                                                                                                  
+ gat_key (Dense)             (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ gat_query (Dense)           (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ repeat_key (RepeatVector3D  (None, 196, 196, 64)         0         ['gat_key[0][0]']             
+ )                                                                                                
+                                                                                                  
+ repeat_query (RepeatVector  (None, 196, 196, 64)         0         ['gat_query[0][0]']           
+ 3D)                                                                                              
+                                                                                                  
+ transpose_key (TransposeLa  (None, 196, 196, 64)         0         ['repeat_key[0][0]']          
+ yer)                                                                                             
+                                                                                                  
+ attention_scores (Attentio  (None, 196, 196)             0         ['repeat_query[0][0]',        
+ nScores)                                                            'transpose_key[0][0]']       
+                                                                                                  
+ gat_value (Dense)           (None, 196, 64)              4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ attention_weights (Softmax  (None, 196, 196)             0         ['attention_scores[0][0]']    
+ Layer)                                                                                           
+                                                                                                  
+ repeat_value (RepeatVector  (None, 196, 196, 64)         0         ['gat_value[0][0]']           
+ 3D)                                                                                              
+                                                                                                  
+ gat_aggregate (GATAggregat  (None, 196, 64)              0         ['attention_weights[0][0]',   
+ e)                                                                  'repeat_value[0][0]']        
+                                                                                                  
+ tf.__operators__.add_7 (TF  (None, 196, 64)              0         ['prompt_condition[0][0]',    
+ OpLambda)                                                           'gat_aggregate[0][0]']       
+                                                                                                  
+ gat_norm (LayerNormalizati  (None, 196, 64)              128       ['tf.__operators__.add_7[0][0]
+ on)                                                                ']                            
+                                                                                                  
+ action_hidden (Dense)       (None, 196, 32)              2080      ['gat_norm[0][0]']            
+                                                                                                  
+ action_base (Dense)         (None, 196, 4)               132       ['action_hidden[0][0]']       
+                                                                                                  
+ adjust_scale (Dense)        (None, 196, 4)               68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ scale_action (Multiply)     (None, 196, 4)               0         ['action_base[0][0]',         
+                                                                     'adjust_scale[0][0]']        
+                                                                                                  
+ adjust_bias (Dense)         (None, 196, 4)               68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 196, 5, 196)]        0         []                            
+ er)                                                                                              
+                                                                                                  
+ grounded_action (Add)       (None, 196, 4)               0         ['scale_action[0][0]',        
+                                                                     'adjust_bias[0][0]']         
+                                                                                                  
+==================================================================================================
+Total params: 19468 (76.05 KB)
+Trainable params: 19468 (76.05 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+succeed in loading model round_1_inter_0
+ ============= self.eng.reset() to be implemented ==========
+============== error occurs in model_test ============
+Generator time:  365.39372205734253
+Making samples time: 44.27647566795349
+update_network time: 297.58065533638
+test_evaluation time: 2.044325590133667
+round 1 ends, total_time: 709.2952225208282
+round 2 starts
+==============  generator =============
+succeed in loading model round_1_inter_0
+succeed in loading model round_0_inter_0
+Create intersection agent time:  0.6221938133239746
+make generator
+ ============= self.eng.reset() to be implemented ==========
+time: 0.0
+Step time:  0.7167088985443115
+time: 0.0, running_time: 0.7491304874420166
+time: 15.0
+Step time:  0.6355297565460205
+time: 15.0, running_time: 0.6669492721557617
+time: 30.0
+Step time:  0.6742970943450928
+time: 30.0, running_time: 0.7019057273864746
+time: 45.0
+Step time:  0.6491570472717285
+time: 45.0, running_time: 0.67807936668396
+time: 60.0
+Step time:  0.6624462604522705
+time: 60.0, running_time: 0.6920797824859619
+time: 75.0
+Step time:  0.6623399257659912
+time: 75.0, running_time: 0.6915035247802734
+time: 90.0
+Step time:  5.8924736976623535
+time: 90.0, running_time: 5.921906471252441
+time: 105.0
+Step time:  0.6977026462554932
+time: 105.0, running_time: 0.7272341251373291
+time: 120.0
+Step time:  0.7009961605072021
+time: 120.0, running_time: 0.7287845611572266
+time: 135.0
+Step time:  0.6748921871185303
+time: 135.0, running_time: 0.7026116847991943
+time: 150.0
+Step time:  0.6937813758850098
+time: 150.0, running_time: 0.7213268280029297
+time: 165.0
+Step time:  0.674868106842041
+time: 165.0, running_time: 0.7026338577270508
+time: 180.0
+Step time:  0.7013328075408936
+time: 180.0, running_time: 0.7292842864990234
+time: 195.0
+Step time:  0.6951167583465576
+time: 195.0, running_time: 0.7253789901733398
+time: 210.0
+Step time:  0.7050821781158447
+time: 210.0, running_time: 0.7329175472259521
+time: 225.0
+Step time:  0.6996557712554932
+time: 225.0, running_time: 0.7275152206420898
+time: 240.0
+Step time:  0.6873219013214111
+time: 240.0, running_time: 0.7157585620880127
+time: 255.0
+Step time:  0.6941275596618652
+time: 255.0, running_time: 0.7231922149658203
+time: 270.0
+Step time:  0.6972346305847168
+time: 270.0, running_time: 0.7264785766601562
+time: 285.0
+Step time:  0.7007408142089844
+time: 285.0, running_time: 0.7295734882354736
+time: 300.0
+Step time:  0.7432155609130859
+time: 300.0, running_time: 0.7730345726013184
+time: 315.0
+Step time:  0.7406387329101562
+time: 315.0, running_time: 0.7708766460418701
+time: 330.0
+Step time:  0.7208302021026611
+time: 330.0, running_time: 0.750568151473999
+time: 345.0
+Step time:  0.7281219959259033
+time: 345.0, running_time: 0.7587072849273682
+time: 360.0
+Step time:  0.7251179218292236
+time: 360.0, running_time: 0.7580950260162354
+time: 375.0
+Step time:  0.692075252532959
+time: 375.0, running_time: 0.7213661670684814
+time: 390.0
+Step time:  0.7844371795654297
+time: 390.0, running_time: 0.8145792484283447
+time: 405.0
+Step time:  0.7560079097747803
+time: 405.0, running_time: 0.7862362861633301
+time: 420.0
+Step time:  0.7561419010162354
+time: 420.0, running_time: 0.7861063480377197
+time: 435.0
+Step time:  0.752427339553833
+time: 435.0, running_time: 0.7815678119659424
+time: 450.0
+Step time:  0.893836498260498
+time: 450.0, running_time: 0.9243736267089844
+time: 465.0
+Step time:  0.9565536975860596
+time: 465.0, running_time: 0.9862782955169678
+time: 480.0
+Step time:  0.9562532901763916
+time: 480.0, running_time: 0.987053394317627
+time: 495.0
+Step time:  0.9794669151306152
+time: 495.0, running_time: 1.009965419769287
+time: 510.0
+Step time:  1.0124561786651611
+time: 510.0, running_time: 1.0522491931915283
+time: 525.0
+Step time:  0.9742922782897949
+time: 525.0, running_time: 1.0043385028839111
+time: 540.0
+Step time:  7.40208625793457
+time: 540.0, running_time: 7.432770252227783
+time: 555.0
+Step time:  0.972348690032959
+time: 555.0, running_time: 1.0118863582611084
+time: 570.0
+Step time:  1.080754041671753
+time: 570.0, running_time: 1.119164228439331
+time: 585.0
+Step time:  0.9942066669464111
+time: 585.0, running_time: 1.0321223735809326
+time: 600.0
+Step time:  1.0204412937164307
+time: 600.0, running_time: 1.0502409934997559
+time: 615.0
+Step time:  1.0438635349273682
+time: 615.0, running_time: 1.0845987796783447
+time: 630.0
+Step time:  1.0511939525604248
+time: 630.0, running_time: 1.080446720123291
+time: 645.0
+Step time:  1.011432409286499
+time: 645.0, running_time: 1.0432846546173096
+time: 660.0
+Step time:  1.0336673259735107
+time: 660.0, running_time: 1.0691566467285156
+time: 675.0
+Step time:  1.0222866535186768
+time: 675.0, running_time: 1.0514194965362549
+time: 690.0
+Step time:  1.06758451461792
+time: 690.0, running_time: 1.1092064380645752
+time: 705.0
+Step time:  1.0583810806274414
+time: 705.0, running_time: 1.088205337524414
+time: 720.0
+Step time:  1.04264497756958
+time: 720.0, running_time: 1.073890209197998
+time: 735.0
+Step time:  1.1788177490234375
+time: 735.0, running_time: 1.218599796295166
+time: 750.0
+Step time:  1.2029848098754883
+time: 750.0, running_time: 1.2386443614959717
+time: 765.0
+Step time:  1.050605058670044
+time: 765.0, running_time: 1.088907241821289
+time: 780.0
+Step time:  1.0744116306304932
+time: 780.0, running_time: 1.1113059520721436
+time: 795.0
+Step time:  1.0978224277496338
+time: 795.0, running_time: 1.1285607814788818
+time: 810.0
+Step time:  1.0920002460479736
+time: 810.0, running_time: 1.1225810050964355
+time: 825.0
+Step time:  1.0443902015686035
+time: 825.0, running_time: 1.0798835754394531
+time: 840.0
+Step time:  1.0823993682861328
+time: 840.0, running_time: 1.1185312271118164
+time: 855.0
+Step time:  1.1235618591308594
+time: 855.0, running_time: 1.1531124114990234
+time: 870.0
+Step time:  1.1269481182098389
+time: 870.0, running_time: 1.1564514636993408
+time: 885.0
+Step time:  1.1012897491455078
+time: 885.0, running_time: 1.1319763660430908
+time: 900.0
+Step time:  1.1149415969848633
+time: 900.0, running_time: 1.1519992351531982
+time: 915.0
+Step time:  1.2971389293670654
+time: 915.0, running_time: 1.3301122188568115
+time: 930.0
+Step time:  1.196842908859253
+time: 930.0, running_time: 1.230367660522461
+time: 945.0
+Step time:  1.118398904800415
+time: 945.0, running_time: 1.1581361293792725
+time: 960.0
+Step time:  1.1446614265441895
+time: 960.0, running_time: 1.1830179691314697
+time: 975.0
+Step time:  0.9179701805114746
+time: 975.0, running_time: 0.9581520557403564
+time: 990.0
+Step time:  0.8841469287872314
+time: 990.0, running_time: 0.9231870174407959
+time: 1005.0
+Step time:  0.9232692718505859
+time: 1005.0, running_time: 0.9643042087554932
+time: 1020.0
+Step time:  8.877783298492432
+time: 1020.0, running_time: 8.920180559158325
+time: 1035.0
+Step time:  1.134657859802246
+time: 1035.0, running_time: 1.174708604812622
+time: 1050.0
+Step time:  1.1751248836517334
+time: 1050.0, running_time: 1.2169239521026611
+time: 1065.0
+Step time:  1.1881308555603027
+time: 1065.0, running_time: 1.2194979190826416
+time: 1080.0
+Step time:  1.1675021648406982
+time: 1080.0, running_time: 1.1979446411132812
+time: 1095.0
+Step time:  1.1757643222808838
+time: 1095.0, running_time: 1.2040421962738037
+time: 1110.0
+Step time:  1.1798934936523438
+time: 1110.0, running_time: 1.2126798629760742
+time: 1125.0
+Step time:  1.1930222511291504
+time: 1125.0, running_time: 1.2322461605072021
+time: 1140.0
+Step time:  1.2245359420776367
+time: 1140.0, running_time: 1.256169319152832
+time: 1155.0
+Step time:  1.3296730518341064
+time: 1155.0, running_time: 1.3624262809753418
+time: 1170.0
+Step time:  1.280322551727295
+time: 1170.0, running_time: 1.3109416961669922
+time: 1185.0
+Step time:  1.1780242919921875
+time: 1185.0, running_time: 1.2147905826568604
+time: 1200.0
+Step time:  1.2237966060638428
+time: 1200.0, running_time: 1.2724332809448242
+time: 1215.0
+Step time:  1.185866117477417
+time: 1215.0, running_time: 1.214233636856079
+time: 1230.0
+Step time:  1.2582252025604248
+time: 1230.0, running_time: 1.2965562343597412
+time: 1245.0
+Step time:  1.236372947692871
+time: 1245.0, running_time: 1.2674944400787354
+time: 1260.0
+Step time:  1.2080180644989014
+time: 1260.0, running_time: 1.2407500743865967
+time: 1275.0
+Step time:  1.2529637813568115
+time: 1275.0, running_time: 1.2966392040252686
+time: 1290.0
+Step time:  1.2299175262451172
+time: 1290.0, running_time: 1.2605469226837158
+time: 1305.0
+Step time:  1.3178977966308594
+time: 1305.0, running_time: 1.366379976272583
+time: 1320.0
+Step time:  1.4729199409484863
+time: 1320.0, running_time: 1.5078532695770264
+time: 1335.0
+Step time:  1.240856647491455
+time: 1335.0, running_time: 1.279963731765747
+time: 1350.0
+Step time:  1.247102975845337
+time: 1350.0, running_time: 1.2772712707519531
+time: 1365.0
+Step time:  1.2656896114349365
+time: 1365.0, running_time: 1.306910753250122
+time: 1380.0
+Step time:  1.267911434173584
+time: 1380.0, running_time: 1.2983355522155762
+time: 1395.0
+Step time:  1.263075828552246
+time: 1395.0, running_time: 1.2944979667663574
+time: 1410.0
+Step time:  1.3158612251281738
+time: 1410.0, running_time: 1.352998971939087
+time: 1425.0
+Step time:  1.2848491668701172
+time: 1425.0, running_time: 1.3147799968719482
+time: 1440.0
+Step time:  1.2698559761047363
+time: 1440.0, running_time: 1.3019530773162842
+time: 1455.0
+Step time:  1.3027105331420898
+time: 1455.0, running_time: 1.340724229812622
+time: 1470.0
+Step time:  1.5184946060180664
+time: 1470.0, running_time: 1.5517089366912842
+time: 1485.0
+Step time:  1.3025643825531006
+time: 1485.0, running_time: 1.341003179550171
+time: 1500.0
+Step time:  1.301886796951294
+time: 1500.0, running_time: 1.3407628536224365
+time: 1515.0
+Step time:  1.0980281829833984
+time: 1515.0, running_time: 1.1283323764801025
+time: 1530.0
+Step time:  1.3248951435089111
+time: 1530.0, running_time: 1.3545680046081543
+time: 1545.0
+Step time:  1.3554952144622803
+time: 1545.0, running_time: 1.3861534595489502
+time: 1560.0
+Step time:  1.3532555103302002
+time: 1560.0, running_time: 1.3832511901855469
+time: 1575.0
+Step time:  10.258856296539307
+time: 1575.0, running_time: 10.288490772247314
+time: 1590.0
+Step time:  1.3322992324829102
+time: 1590.0, running_time: 1.3674824237823486
+time: 1605.0
+Step time:  1.353473424911499
+time: 1605.0, running_time: 1.3993711471557617
+time: 1620.0
+Step time:  1.3419876098632812
+time: 1620.0, running_time: 1.3867607116699219
+time: 1635.0
+Step time:  1.3708837032318115
+time: 1635.0, running_time: 1.4115874767303467
+time: 1650.0
+Step time:  1.4346427917480469
+time: 1650.0, running_time: 1.4696378707885742
+time: 1665.0
+Step time:  1.5900230407714844
+time: 1665.0, running_time: 1.623608112335205
+time: 1680.0
+Step time:  1.355860710144043
+time: 1680.0, running_time: 1.3903145790100098
+time: 1695.0
+Step time:  1.3718304634094238
+time: 1695.0, running_time: 1.4061002731323242
+time: 1710.0
+Step time:  1.3720805644989014
+time: 1710.0, running_time: 1.4021837711334229
+time: 1725.0
+Step time:  1.3634679317474365
+time: 1725.0, running_time: 1.3924334049224854
+time: 1740.0
+Step time:  1.3820488452911377
+time: 1740.0, running_time: 1.412376880645752
+time: 1755.0
+Step time:  1.4117534160614014
+time: 1755.0, running_time: 1.449798822402954
+time: 1770.0
+Step time:  1.3765790462493896
+time: 1770.0, running_time: 1.4066565036773682
+time: 1785.0
+Step time:  1.370793104171753
+time: 1785.0, running_time: 1.4002726078033447
+time: 1800.0
+Step time:  1.6115443706512451
+time: 1800.0, running_time: 1.6416211128234863
+time: 1815.0
+Step time:  1.3988633155822754
+time: 1815.0, running_time: 1.4383325576782227
+time: 1830.0
+Step time:  1.4050719738006592
+time: 1830.0, running_time: 1.435058832168579
+time: 1845.0
+Step time:  1.4335463047027588
+time: 1845.0, running_time: 1.4696881771087646
+time: 1860.0
+Step time:  1.1467654705047607
+time: 1860.0, running_time: 1.1897664070129395
+time: 1875.0
+Step time:  1.405510425567627
+time: 1875.0, running_time: 1.437554121017456
+time: 1890.0
+Step time:  1.4099338054656982
+time: 1890.0, running_time: 1.4381537437438965
+time: 1905.0
+Step time:  1.3903441429138184
+time: 1905.0, running_time: 1.419931411743164
+time: 1920.0
+Step time:  1.41599440574646
+time: 1920.0, running_time: 1.4537038803100586
+time: 1935.0
+Step time:  1.5534932613372803
+time: 1935.0, running_time: 1.58329176902771
+time: 1950.0
+Step time:  1.5074267387390137
+time: 1950.0, running_time: 1.548459529876709
+time: 1965.0
+Step time:  1.4564497470855713
+time: 1965.0, running_time: 1.4856863021850586
+time: 1980.0
+Step time:  1.4691157341003418
+time: 1980.0, running_time: 1.5072193145751953
+time: 1995.0
+Step time:  1.4272584915161133
+time: 1995.0, running_time: 1.4560375213623047
+time: 2010.0
+Step time:  1.4629898071289062
+time: 2010.0, running_time: 1.4981281757354736
+time: 2025.0
+Step time:  1.450920581817627
+time: 2025.0, running_time: 1.4833123683929443
+time: 2040.0
+Step time:  1.402559757232666
+time: 2040.0, running_time: 1.4308416843414307
+time: 2055.0
+Step time:  1.4664275646209717
+time: 2055.0, running_time: 1.5032894611358643
+time: 2070.0
+Step time:  1.6759576797485352
+time: 2070.0, running_time: 1.7040448188781738
+time: 2085.0
+Step time:  1.4974009990692139
+time: 2085.0, running_time: 1.528228998184204
+time: 2100.0
+Step time:  1.4519743919372559
+time: 2100.0, running_time: 1.4820711612701416
+time: 2115.0
+Step time:  1.5000433921813965
+time: 2115.0, running_time: 1.5282254219055176
+time: 2130.0
+Step time:  1.5068879127502441
+time: 2130.0, running_time: 1.547982931137085
+time: 2145.0
+Step time:  1.4787509441375732
+time: 2145.0, running_time: 1.5152194499969482
+time: 2160.0
+Step time:  11.202540874481201
+time: 2160.0, running_time: 11.23313283920288
+time: 2175.0
+Step time:  1.1566073894500732
+time: 2175.0, running_time: 1.1848540306091309
+time: 2190.0
+Step time:  1.1565804481506348
+time: 2190.0, running_time: 1.1852731704711914
+time: 2205.0
+Step time:  0.957172155380249
+time: 2205.0, running_time: 0.9887681007385254
+time: 2220.0
+Step time:  1.1570017337799072
+time: 2220.0, running_time: 1.190962553024292
+time: 2235.0
+Step time:  1.1891396045684814
+time: 2235.0, running_time: 1.2169849872589111
+time: 2250.0
+Step time:  0.9596951007843018
+time: 2250.0, running_time: 0.987260103225708
+time: 2265.0
+Step time:  1.1997618675231934
+time: 2265.0, running_time: 1.2277579307556152
+time: 2280.0
+Step time:  1.1986732482910156
+time: 2280.0, running_time: 1.226564884185791
+time: 2295.0
+Step time:  1.1813218593597412
+time: 2295.0, running_time: 1.209310531616211
+time: 2310.0
+Step time:  1.3132917881011963
+time: 2310.0, running_time: 1.341446876525879
+time: 2325.0
+Step time:  1.385159969329834
+time: 2325.0, running_time: 1.4138250350952148
+time: 2340.0
+Step time:  1.336488962173462
+time: 2340.0, running_time: 1.3649723529815674
+time: 2355.0
+Step time:  1.2884595394134521
+time: 2355.0, running_time: 1.3168578147888184
+time: 2370.0
+Step time:  1.2434465885162354
+time: 2370.0, running_time: 1.273164987564087
+time: 2385.0
+Step time:  1.2305142879486084
+time: 2385.0, running_time: 1.2610127925872803
+time: 2400.0
+Step time:  1.1849546432495117
+time: 2400.0, running_time: 1.212817907333374
+time: 2415.0
+Step time:  1.2406156063079834
+time: 2415.0, running_time: 1.2726960182189941
+time: 2430.0
+Step time:  1.2292094230651855
+time: 2430.0, running_time: 1.2582154273986816
+time: 2445.0
+Step time:  1.20770263671875
+time: 2445.0, running_time: 1.2352018356323242
+time: 2460.0
+Step time:  1.2065021991729736
+time: 2460.0, running_time: 1.2351245880126953
+time: 2475.0
+Step time:  1.1792333126068115
+time: 2475.0, running_time: 1.2064869403839111
+time: 2490.0
+Step time:  1.1971707344055176
+time: 2490.0, running_time: 1.2252862453460693
+time: 2505.0
+Step time:  1.214693546295166
+time: 2505.0, running_time: 1.2447021007537842
+time: 2520.0
+Step time:  1.2254159450531006
+time: 2520.0, running_time: 1.2565171718597412
+time: 2535.0
+Step time:  1.2196509838104248
+time: 2535.0, running_time: 1.2487421035766602
+time: 2550.0
+Step time:  1.2314484119415283
+time: 2550.0, running_time: 1.2590563297271729
+time: 2565.0
+Step time:  1.2481517791748047
+time: 2565.0, running_time: 1.276447057723999
+time: 2580.0
+Step time:  1.0093708038330078
+time: 2580.0, running_time: 1.0367765426635742
+time: 2595.0
+Step time:  1.222578525543213
+time: 2595.0, running_time: 1.2502415180206299
+time: 2610.0
+Step time:  1.2456638813018799
+time: 2610.0, running_time: 1.2727880477905273
+time: 2625.0
+Step time:  1.2905051708221436
+time: 2625.0, running_time: 1.320115566253662
+time: 2640.0
+Step time:  1.2619872093200684
+time: 2640.0, running_time: 1.290234088897705
+time: 2655.0
+Step time:  1.2447943687438965
+time: 2655.0, running_time: 1.272425651550293
+time: 2670.0
+Step time:  1.2378997802734375
+time: 2670.0, running_time: 1.2656445503234863
+time: 2685.0
+Step time:  1.297494888305664
+time: 2685.0, running_time: 1.3269057273864746
+time: 2700.0
+Step time:  1.1747913360595703
+time: 2700.0, running_time: 1.2028329372406006
+time: 2715.0
+Step time:  1.4049053192138672
+time: 2715.0, running_time: 1.4329266548156738
+time: 2730.0
+Step time:  1.408440113067627
+time: 2730.0, running_time: 1.4364120960235596
+time: 2745.0
+Step time:  1.1528692245483398
+time: 2745.0, running_time: 1.1810295581817627
+time: 2760.0
+Step time:  1.0839130878448486
+time: 2760.0, running_time: 1.1147129535675049
+time: 2775.0
+Step time:  1.2814726829528809
+time: 2775.0, running_time: 1.3104324340820312
+time: 2790.0
+Step time:  1.253901481628418
+time: 2790.0, running_time: 1.28147292137146
+time: 2805.0
+Step time:  1.3061461448669434
+time: 2805.0, running_time: 1.3340098857879639
+time: 2820.0
+Step time:  1.2576403617858887
+time: 2820.0, running_time: 1.2850749492645264
+time: 2835.0
+Step time:  11.6200692653656
+time: 2835.0, running_time: 11.650474309921265
+time: 2850.0
+Step time:  1.2878785133361816
+time: 2850.0, running_time: 1.3199741840362549
+time: 2865.0
+Step time:  1.326352596282959
+time: 2865.0, running_time: 1.3563010692596436
+time: 2880.0
+Step time:  1.3323066234588623
+time: 2880.0, running_time: 1.3600637912750244
+time: 2895.0
+Step time:  1.3497364521026611
+time: 2895.0, running_time: 1.3847119808197021
+time: 2910.0
+Step time:  1.30126953125
+time: 2910.0, running_time: 1.3334155082702637
+time: 2925.0
+Step time:  1.325779676437378
+time: 2925.0, running_time: 1.3558502197265625
+time: 2940.0
+Step time:  1.3446152210235596
+time: 2940.0, running_time: 1.3770625591278076
+time: 2955.0
+Step time:  1.3401055335998535
+time: 2955.0, running_time: 1.3687915802001953
+time: 2970.0
+Step time:  1.3428096771240234
+time: 2970.0, running_time: 1.370603084564209
+time: 2985.0
+Step time:  1.346907138824463
+time: 2985.0, running_time: 1.3746278285980225
+time: 3000.0
+Step time:  1.3529808521270752
+time: 3000.0, running_time: 1.3807024955749512
+time: 3015.0
+Step time:  1.3620340824127197
+time: 3015.0, running_time: 1.3957693576812744
+time: 3030.0
+Step time:  1.4247002601623535
+time: 3030.0, running_time: 1.4524860382080078
+time: 3045.0
+Step time:  1.4968628883361816
+time: 3045.0, running_time: 1.5249052047729492
+time: 3060.0
+Step time:  1.4943013191223145
+time: 3060.0, running_time: 1.5222725868225098
+time: 3075.0
+Step time:  1.445755958557129
+time: 3075.0, running_time: 1.4746098518371582
+time: 3090.0
+Step time:  1.3951826095581055
+time: 3090.0, running_time: 1.4234983921051025
+time: 3105.0
+Step time:  1.3355848789215088
+time: 3105.0, running_time: 1.3638346195220947
+time: 3120.0
+Step time:  1.3547821044921875
+time: 3120.0, running_time: 1.3827478885650635
+time: 3135.0
+Step time:  1.3945119380950928
+time: 3135.0, running_time: 1.4246129989624023
+time: 3150.0
+Step time:  1.3724045753479004
+time: 3150.0, running_time: 1.4002916812896729
+time: 3165.0
+Step time:  1.381256103515625
+time: 3165.0, running_time: 1.4093785285949707
+time: 3180.0
+Step time:  1.3818111419677734
+time: 3180.0, running_time: 1.4094104766845703
+time: 3195.0
+Step time:  1.4288172721862793
+time: 3195.0, running_time: 1.4566597938537598
+time: 3210.0
+Step time:  1.413465976715088
+time: 3210.0, running_time: 1.44148588180542
+time: 3225.0
+Step time:  1.1712021827697754
+time: 3225.0, running_time: 1.1993775367736816
+time: 3240.0
+Step time:  1.2072725296020508
+time: 3240.0, running_time: 1.2367100715637207
+time: 3255.0
+Step time:  1.3851804733276367
+time: 3255.0, running_time: 1.415191888809204
+time: 3270.0
+Step time:  1.4150981903076172
+time: 3270.0, running_time: 1.4475657939910889
+time: 3285.0
+Step time:  1.3867909908294678
+time: 3285.0, running_time: 1.4149398803710938
+time: 3300.0
+Step time:  1.409348487854004
+time: 3300.0, running_time: 1.4374442100524902
+time: 3315.0
+Step time:  1.4249682426452637
+time: 3315.0, running_time: 1.452895164489746
+time: 3330.0
+Step time:  1.4199423789978027
+time: 3330.0, running_time: 1.447615385055542
+time: 3345.0
+Step time:  1.3956563472747803
+time: 3345.0, running_time: 1.4263300895690918
+time: 3360.0
+Step time:  1.4122982025146484
+time: 3360.0, running_time: 1.4416162967681885
+time: 3375.0
+Step time:  1.437211275100708
+time: 3375.0, running_time: 1.4668655395507812
+time: 3390.0
+Step time:  1.4122488498687744
+time: 3390.0, running_time: 1.4394807815551758
+time: 3405.0
+Step time:  1.491112470626831
+time: 3405.0, running_time: 1.5217070579528809
+time: 3420.0
+Step time:  1.4578540325164795
+time: 3420.0, running_time: 1.4855449199676514
+time: 3435.0
+Step time:  1.2056248188018799
+time: 3435.0, running_time: 1.2336523532867432
+time: 3450.0
+Step time:  1.4011287689208984
+time: 3450.0, running_time: 1.4308586120605469
+time: 3465.0
+Step time:  1.404536247253418
+time: 3465.0, running_time: 1.4322853088378906
+time: 3480.0
+Step time:  1.4754552841186523
+time: 3480.0, running_time: 1.5072050094604492
+time: 3495.0
+Step time:  1.452007532119751
+time: 3495.0, running_time: 1.4798645973205566
+time: 3510.0
+Step time:  1.2181203365325928
+time: 3510.0, running_time: 1.2461004257202148
+time: 3525.0
+Step time:  1.434429407119751
+time: 3525.0, running_time: 1.4625904560089111
+time: 3540.0
+Step time:  1.4635226726531982
+time: 3540.0, running_time: 1.4919028282165527
+time: 3555.0
+Step time:  1.5961501598358154
+time: 3555.0, running_time: 1.6240789890289307
+time: 3570.0
+Step time:  1.617889404296875
+time: 3570.0, running_time: 1.6461122035980225
+time: 3585.0
+Step time:  13.42836046218872
+time: 3585.0, running_time: 13.456786155700684
+start logging.......................
+before
+/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/site-packages/keras/src/engine/training.py:3000: UserWarning: You are saving your model as an HDF5 file via `model.save()`. This file format is considered legacy. We recommend using instead the native Keras format, e.g. `model.save('my_model.keras')`.
+  saving_api.save_model(
+end
+before
+Batch log for inter  100
+Batch log for inter  0
+end
+before join
+end join
+============== cityflow process end ===============
+reset_env_time:  1.190079689025879
+running_time:  357.0147385597229
+log_time:  16.79668402671814
+generator_wrapper end
+==============  make samples =============
+generator_0
+Load data for system in  generator_0
+make reward for inter 0 in folder generator_0
+make reward for inter 100 in folder generator_0
+==============  update network =============
+Number of agents:  1
+succeed in loading model round_1_inter_0
+succeed in loading model round_0_inter_0
+Start load samples at 1768148603.0995674
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+load_sample for inter 0
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+load_sample for inter 100
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====
+==== memory size after forget ====: 720
+==== memory samples number =====: 720
+===== load samples finished =====

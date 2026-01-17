@@ -1,0 +1,34 @@
+{
+  "CrossLight": {
+    "total_rounds": 10,
+    "total_params": 20228,
+    "agent_creation_time": 1.5816853046417236,
+    "avg_step_time": 1.4157373003164928,
+    "avg_running_time": 2.864905851708408,
+    "total_steps": 2400
+  },
+  "LLMLight": {
+    "total_rounds": 9,
+    "total_params": 87972,
+    "agent_creation_time": 1.1113848686218262,
+    "avg_step_time": 1.2802264423282057,
+    "avg_running_time": 2.6526652985094,
+    "total_steps": 2160
+  },
+  "PromptGAT": {
+    "total_rounds": 3,
+    "total_params": 19468,
+    "agent_creation_time": 1.4538066387176514,
+    "avg_step_time": 1.5254444016350641,
+    "avg_running_time": 3.116506333502826,
+    "total_steps": 720
+  },
+  "PiLight": {
+    "total_rounds": 13,
+    "total_params": 4356,
+    "agent_creation_time": 0.3745870590209961,
+    "avg_step_time": 1.3358007121544617,
+    "avg_running_time": 2.6910469970343938,
+    "total_steps": 3120
+  }
+}

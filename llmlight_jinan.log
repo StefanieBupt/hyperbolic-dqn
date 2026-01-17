@@ -1,0 +1,2358 @@
+nohup: ignoring input
+2026-01-11 19:13:20.611865: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-01-11 19:13:21.565401: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+2026-01-11 19:13:22.972110: I tensorflow/compiler/xla/stream_executor/cuda/cuda_gpu_executor.cc:995] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+2026-01-11 19:13:23.034353: W tensorflow/core/common_runtime/gpu/gpu_device.cc:1960] Cannot dlopen some GPU libraries. Please make sure the missing libraries mentioned above are installed properly if you would like to use GPU. Follow the guide at https://www.tensorflow.org/install/gpu for how to download and setup the required libraries for your platform.
+Skipping registering GPU devices...
+[INFO] Injected LLMLight into DIC_AGENTS
+[INFO] Patched Generator.generate to support LLMLight
+[INFO] Patched Updater.load_sample_for_agents to support LLMLight
+============================================================
+[LLMLight] Model: LLMLight
+[LLMLight] num_intersections: 12
+[LLMLight] traffic_files: ['anon_3_4_jinan_real.json', 'anon_3_4_jinan_real_2000.json', 'anon_3_4_jinan_real_2500.json']
+============================================================
+round 0 starts
+==============  generator =============
+Model: "model"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 12, 32)]             0         []                            
+                                                                                                  
+ state_encoder (Dense)       (None, 12, 64)               2112      ['feature[0][0]']             
+                                                                                                  
+ state_norm (LayerNormaliza  (None, 12, 64)               128       ['state_encoder[0][0]']       
+ tion)                                                                                            
+                                                                                                  
+ knowledge_embed (Dense)     (None, 12, 64)               4160      ['state_norm[0][0]']          
+                                                                                                  
+ tf.math.multiply (TFOpLamb  (None, 12, 64)               0         ['knowledge_embed[0][0]']     
+ da)                                                                                              
+                                                                                                  
+ tf.__operators__.add (TFOp  (None, 12, 64)               0         ['state_norm[0][0]',          
+ Lambda)                                                             'tf.math.multiply[0][0]']    
+                                                                                                  
+ reasoning_attention_0 (Mul  (None, 12, 64)               16640     ['tf.__operators__.add[0][0]',
+ tiHeadAttention)                                                    'tf.__operators__.add[0][0]']
+                                                                                                  
+ tf.__operators__.add_1 (TF  (None, 12, 64)               0         ['tf.__operators__.add[0][0]',
+ OpLambda)                                                           'reasoning_attention_0[0][0]'
+                                                                    ]                             
+                                                                                                  
+ reasoning_norm_0 (LayerNor  (None, 12, 64)               128       ['tf.__operators__.add_1[0][0]
+ malization)                                                        ']                            
+                                                                                                  
+ reasoning_ff1_0 (Dense)     (None, 12, 128)              8320      ['reasoning_norm_0[0][0]']    
+                                                                                                  
+ reasoning_ff2_0 (Dense)     (None, 12, 64)               8256      ['reasoning_ff1_0[0][0]']     
+                                                                                                  
+ tf.__operators__.add_2 (TF  (None, 12, 64)               0         ['reasoning_norm_0[0][0]',    
+ OpLambda)                                                           'reasoning_ff2_0[0][0]']     
+                                                                                                  
+ reasoning_ff_norm_0 (Layer  (None, 12, 64)               128       ['tf.__operators__.add_2[0][0]
+ Normalization)                                                     ']                            
+                                                                                                  
+ reasoning_attention_1 (Mul  (None, 12, 64)               16640     ['reasoning_ff_norm_0[0][0]', 
+ tiHeadAttention)                                                    'reasoning_ff_norm_0[0][0]'] 
+                                                                                                  
+ tf.__operators__.add_3 (TF  (None, 12, 64)               0         ['reasoning_ff_norm_0[0][0]', 
+ OpLambda)                                                           'reasoning_attention_1[0][0]'
+                                                                    ]                             
+                                                                                                  
+ reasoning_norm_1 (LayerNor  (None, 12, 64)               128       ['tf.__operators__.add_3[0][0]
+ malization)                                                        ']                            
+                                                                                                  
+ reasoning_ff1_1 (Dense)     (None, 12, 128)              8320      ['reasoning_norm_1[0][0]']    
+                                                                                                  
+ reasoning_ff2_1 (Dense)     (None, 12, 64)               8256      ['reasoning_ff1_1[0][0]']     
+                                                                                                  
+ tf.__operators__.add_4 (TF  (None, 12, 64)               0         ['reasoning_norm_1[0][0]',    
+ OpLambda)                                                           'reasoning_ff2_1[0][0]']     
+                                                                                                  
+ reasoning_ff_norm_1 (Layer  (None, 12, 64)               128       ['tf.__operators__.add_4[0][0]
+ Normalization)                                                     ']                            
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 12, 5, 12)]          0         []                            
+ er)                                                                                              
+                                                                                                  
+ repeat_vector3d (RepeatVec  (None, 12, 12, 64)           0         ['reasoning_ff_norm_1[0][0]'] 
+ tor3D)                                                                                           
+                                                                                                  
+ lambda (Lambda)             (None, 12, 5, 64)            0         ['adjacency_matrix[0][0]',    
+                                                                     'repeat_vector3d[0][0]']     
+                                                                                                  
+ neighbor_context (Dense)    (None, 12, 5, 64)            4160      ['lambda[0][0]']              
+                                                                                                  
+ avg_neighbor (Lambda)       (None, 12, 64)               0         ['neighbor_context[0][0]']    
+                                                                                                  
+ concatenate (Concatenate)   (None, 12, 128)              0         ['reasoning_ff_norm_1[0][0]', 
+                                                                     'avg_neighbor[0][0]']        
+                                                                                                  
+ context_fusion (Dense)      (None, 12, 64)               8256      ['concatenate[0][0]']         
+                                                                                                  
+ decision_layer (Dense)      (None, 12, 32)               2080      ['context_fusion[0][0]']      
+                                                                                                  
+ action_layer (Dense)        (None, 12, 4)                132       ['decision_layer[0][0]']      
+                                                                                                  
+==================================================================================================
+Total params: 87972 (343.64 KB)
+Trainable params: 87972 (343.64 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Model: "model_1"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 12, 32)]             0         []                            
+                                                                                                  
+ state_encoder (Dense)       (None, 12, 64)               2112      ['feature[0][0]']             
+                                                                                                  
+ state_norm (LayerNormaliza  (None, 12, 64)               128       ['state_encoder[0][0]']       
+ tion)                                                                                            
+                                                                                                  
+ knowledge_embed (Dense)     (None, 12, 64)               4160      ['state_norm[0][0]']          
+                                                                                                  
+ tf.math.multiply_1 (TFOpLa  (None, 12, 64)               0         ['knowledge_embed[0][0]']     
+ mbda)                                                                                            
+                                                                                                  
+ tf.__operators__.add_5 (TF  (None, 12, 64)               0         ['state_norm[0][0]',          
+ OpLambda)                                                           'tf.math.multiply_1[0][0]']  
+                                                                                                  
+ reasoning_attention_0 (Mul  (None, 12, 64)               16640     ['tf.__operators__.add_5[0][0]
+ tiHeadAttention)                                                   ',                            
+                                                                     'tf.__operators__.add_5[0][0]
+                                                                    ']                            
+                                                                                                  
+ tf.__operators__.add_6 (TF  (None, 12, 64)               0         ['tf.__operators__.add_5[0][0]
+ OpLambda)                                                          ',                            
+                                                                     'reasoning_attention_0[0][0]'
+                                                                    ]                             
+                                                                                                  
+ reasoning_norm_0 (LayerNor  (None, 12, 64)               128       ['tf.__operators__.add_6[0][0]
+ malization)                                                        ']                            
+                                                                                                  
+ reasoning_ff1_0 (Dense)     (None, 12, 128)              8320      ['reasoning_norm_0[0][0]']    
+                                                                                                  
+ reasoning_ff2_0 (Dense)     (None, 12, 64)               8256      ['reasoning_ff1_0[0][0]']     
+                                                                                                  
+ tf.__operators__.add_7 (TF  (None, 12, 64)               0         ['reasoning_norm_0[0][0]',    
+ OpLambda)                                                           'reasoning_ff2_0[0][0]']     
+                                                                                                  
+ reasoning_ff_norm_0 (Layer  (None, 12, 64)               128       ['tf.__operators__.add_7[0][0]
+ Normalization)                                                     ']                            
+                                                                                                  
+ reasoning_attention_1 (Mul  (None, 12, 64)               16640     ['reasoning_ff_norm_0[0][0]', 
+ tiHeadAttention)                                                    'reasoning_ff_norm_0[0][0]'] 
+                                                                                                  
+ tf.__operators__.add_8 (TF  (None, 12, 64)               0         ['reasoning_ff_norm_0[0][0]', 
+ OpLambda)                                                           'reasoning_attention_1[0][0]'
+                                                                    ]                             
+                                                                                                  
+ reasoning_norm_1 (LayerNor  (None, 12, 64)               128       ['tf.__operators__.add_8[0][0]
+ malization)                                                        ']                            
+                                                                                                  
+ reasoning_ff1_1 (Dense)     (None, 12, 128)              8320      ['reasoning_norm_1[0][0]']    
+                                                                                                  
+ reasoning_ff2_1 (Dense)     (None, 12, 64)               8256      ['reasoning_ff1_1[0][0]']     
+                                                                                                  
+ tf.__operators__.add_9 (TF  (None, 12, 64)               0         ['reasoning_norm_1[0][0]',    
+ OpLambda)                                                           'reasoning_ff2_1[0][0]']     
+                                                                                                  
+ reasoning_ff_norm_1 (Layer  (None, 12, 64)               128       ['tf.__operators__.add_9[0][0]
+ Normalization)                                                     ']                            
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 12, 5, 12)]          0         []                            
+ er)                                                                                              
+                                                                                                  
+ repeat_vector3d_1 (RepeatV  (None, 12, 12, 64)           0         ['reasoning_ff_norm_1[0][0]'] 
+ ector3D)                                                                                         
+                                                                                                  
+ lambda_1 (Lambda)           (None, 12, 5, 64)            0         ['adjacency_matrix[0][0]',    
+                                                                     'repeat_vector3d_1[0][0]']   
+                                                                                                  
+ neighbor_context (Dense)    (None, 12, 5, 64)            4160      ['lambda_1[0][0]']            
+                                                                                                  
+ avg_neighbor (Lambda)       (None, 12, 64)               0         ['neighbor_context[0][0]']    
+                                                                                                  
+ concatenate_1 (Concatenate  (None, 12, 128)              0         ['reasoning_ff_norm_1[0][0]', 
+ )                                                                   'avg_neighbor[0][0]']        
+                                                                                                  
+ context_fusion (Dense)      (None, 12, 64)               8256      ['concatenate_1[0][0]']       
+                                                                                                  
+ decision_layer (Dense)      (None, 12, 32)               2080      ['context_fusion[0][0]']      
+                                                                                                  
+ action_layer (Dense)        (None, 12, 4)                132       ['decision_layer[0][0]']      
+                                                                                                  
+==================================================================================================
+Total params: 87972 (343.64 KB)
+Trainable params: 87972 (343.64 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Create intersection agent time:  1.010425329208374
+make generator
+ ============= self.eng.reset() to be implemented ==========
+time: 0.0
+Step time:  0.036794424057006836
+time: 0.0, running_time: 0.14307522773742676
+time: 15.0
+Step time:  0.05490469932556152
+time: 15.0, running_time: 0.0909724235534668
+time: 30.0
+Step time:  0.057909250259399414
+time: 30.0, running_time: 0.10229802131652832
+time: 45.0
+Step time:  0.05394268035888672
+time: 45.0, running_time: 0.08605241775512695
+time: 60.0
+Step time:  0.05494856834411621
+time: 60.0, running_time: 0.08930110931396484
+time: 75.0
+Step time:  0.08282184600830078
+time: 75.0, running_time: 0.11856746673583984
+time: 90.0
+Step time:  0.06591057777404785
+time: 90.0, running_time: 0.10903716087341309
+time: 105.0
+Step time:  0.06755590438842773
+time: 105.0, running_time: 0.1012883186340332
+time: 120.0
+Step time:  0.060334205627441406
+time: 120.0, running_time: 0.09386706352233887
+time: 135.0
+Step time:  0.07710623741149902
+time: 135.0, running_time: 0.10965991020202637
+time: 150.0
+Step time:  0.054265499114990234
+time: 150.0, running_time: 0.08997273445129395
+time: 165.0
+Step time:  0.060638427734375
+time: 165.0, running_time: 0.09648275375366211
+time: 180.0
+Step time:  0.06566357612609863
+time: 180.0, running_time: 0.10076260566711426
+time: 195.0
+Step time:  0.0658268928527832
+time: 195.0, running_time: 0.09981608390808105
+time: 210.0
+Step time:  0.0677642822265625
+time: 210.0, running_time: 0.10133123397827148
+time: 225.0
+Step time:  0.0876002311706543
+time: 225.0, running_time: 0.1251537799835205
+time: 240.0
+Step time:  0.07721781730651855
+time: 240.0, running_time: 0.11177992820739746
+time: 255.0
+Step time:  0.07875967025756836
+time: 255.0, running_time: 0.11583876609802246
+time: 270.0
+Step time:  0.3068535327911377
+time: 270.0, running_time: 0.34299635887145996
+time: 285.0
+Step time:  0.07431364059448242
+time: 285.0, running_time: 0.10922002792358398
+time: 300.0
+Step time:  0.07705497741699219
+time: 300.0, running_time: 0.11148810386657715
+time: 315.0
+Step time:  0.0744788646697998
+time: 315.0, running_time: 0.10691666603088379
+time: 330.0
+Step time:  0.07791018486022949
+time: 330.0, running_time: 0.11184287071228027
+time: 345.0
+Step time:  0.07393312454223633
+time: 345.0, running_time: 0.10947918891906738
+time: 360.0
+Step time:  0.07521843910217285
+time: 360.0, running_time: 0.109649658203125
+time: 375.0
+Step time:  0.0769033432006836
+time: 375.0, running_time: 0.11089324951171875
+time: 390.0
+Step time:  0.09041452407836914
+time: 390.0, running_time: 0.12592291831970215
+time: 405.0
+Step time:  0.09215545654296875
+time: 405.0, running_time: 0.12627506256103516
+time: 420.0
+Step time:  0.11817121505737305
+time: 420.0, running_time: 0.16406011581420898
+time: 435.0
+Step time:  0.10138559341430664
+time: 435.0, running_time: 0.13959956169128418
+time: 450.0
+Step time:  0.09743714332580566
+time: 450.0, running_time: 0.13007616996765137
+time: 465.0
+Step time:  0.11542868614196777
+time: 465.0, running_time: 0.15309977531433105
+time: 480.0
+Step time:  0.08544683456420898
+time: 480.0, running_time: 0.11798954010009766
+time: 495.0
+Step time:  0.0815582275390625
+time: 495.0, running_time: 0.12645483016967773
+time: 510.0
+Step time:  0.11514019966125488
+time: 510.0, running_time: 0.1573343276977539
+time: 525.0
+Step time:  0.0926210880279541
+time: 525.0, running_time: 0.12472152709960938
+time: 540.0
+Step time:  0.08742666244506836
+time: 540.0, running_time: 0.12256574630737305
+time: 555.0
+Step time:  0.07474112510681152
+time: 555.0, running_time: 0.10952997207641602
+time: 570.0
+Step time:  0.10667109489440918
+time: 570.0, running_time: 0.14177393913269043
+time: 585.0
+Step time:  0.09235620498657227
+time: 585.0, running_time: 0.12999248504638672
+time: 600.0
+Step time:  0.10463929176330566
+time: 600.0, running_time: 0.13705134391784668
+time: 615.0
+Step time:  0.10089874267578125
+time: 615.0, running_time: 0.13317441940307617
+time: 630.0
+Step time:  0.11771535873413086
+time: 630.0, running_time: 0.15672564506530762
+time: 645.0
+Step time:  0.1154320240020752
+time: 645.0, running_time: 0.14900422096252441
+time: 660.0
+Step time:  0.09075736999511719
+time: 660.0, running_time: 0.12882566452026367
+time: 675.0
+Step time:  0.10090374946594238
+time: 675.0, running_time: 0.13687705993652344
+time: 690.0
+Step time:  0.10107064247131348
+time: 690.0, running_time: 0.136735200881958
+time: 705.0
+Step time:  0.08970522880554199
+time: 705.0, running_time: 0.126509428024292
+time: 720.0
+Step time:  0.1063382625579834
+time: 720.0, running_time: 0.13978362083435059
+time: 735.0
+Step time:  0.12408661842346191
+time: 735.0, running_time: 0.16889715194702148
+time: 750.0
+Step time:  0.13093972206115723
+time: 750.0, running_time: 0.1772782802581787
+time: 765.0
+Step time:  0.09838581085205078
+time: 765.0, running_time: 0.13555264472961426
+time: 780.0
+Step time:  0.10622382164001465
+time: 780.0, running_time: 0.1424119472503662
+time: 795.0
+Step time:  0.10980677604675293
+time: 795.0, running_time: 0.1442403793334961
+time: 810.0
+Step time:  0.1143348217010498
+time: 810.0, running_time: 0.16196537017822266
+time: 825.0
+Step time:  0.10318708419799805
+time: 825.0, running_time: 0.1372840404510498
+time: 840.0
+Step time:  0.10707902908325195
+time: 840.0, running_time: 0.141221284866333
+time: 855.0
+Step time:  0.10917377471923828
+time: 855.0, running_time: 0.14537572860717773
+time: 870.0
+Step time:  0.10641169548034668
+time: 870.0, running_time: 0.14325714111328125
+time: 885.0
+Step time:  0.39783549308776855
+time: 885.0, running_time: 0.43569326400756836
+time: 900.0
+Step time:  0.1068415641784668
+time: 900.0, running_time: 0.14269280433654785
+time: 915.0
+Step time:  0.11731481552124023
+time: 915.0, running_time: 0.15392446517944336
+time: 930.0
+Step time:  0.1071925163269043
+time: 930.0, running_time: 0.14370012283325195
+time: 945.0
+Step time:  0.11495256423950195
+time: 945.0, running_time: 0.14823460578918457
+time: 960.0
+Step time:  0.09163284301757812
+time: 960.0, running_time: 0.12439560890197754
+time: 975.0
+Step time:  0.09679746627807617
+time: 975.0, running_time: 0.130354642868042
+time: 990.0
+Step time:  0.09518241882324219
+time: 990.0, running_time: 0.1283130645751953
+time: 1005.0
+Step time:  0.11244821548461914
+time: 1005.0, running_time: 0.14807748794555664
+time: 1020.0
+Step time:  0.11443781852722168
+time: 1020.0, running_time: 0.16134381294250488
+time: 1035.0
+Step time:  0.1127474308013916
+time: 1035.0, running_time: 0.15117859840393066
+time: 1050.0
+Step time:  0.11400747299194336
+time: 1050.0, running_time: 0.1503429412841797
+time: 1065.0
+Step time:  0.12312746047973633
+time: 1065.0, running_time: 0.15909266471862793
+time: 1080.0
+Step time:  0.11418700218200684
+time: 1080.0, running_time: 0.15192794799804688
+time: 1095.0
+Step time:  0.09795475006103516
+time: 1095.0, running_time: 0.13417696952819824
+time: 1110.0
+Step time:  0.09369015693664551
+time: 1110.0, running_time: 0.12823033332824707
+time: 1125.0
+Step time:  0.11775565147399902
+time: 1125.0, running_time: 0.15414977073669434
+time: 1140.0
+Step time:  0.09943366050720215
+time: 1140.0, running_time: 0.1332552433013916
+time: 1155.0
+Step time:  0.10627150535583496
+time: 1155.0, running_time: 0.14149236679077148
+time: 1170.0
+Step time:  0.1252272129058838
+time: 1170.0, running_time: 0.16089296340942383
+time: 1185.0
+Step time:  0.13512086868286133
+time: 1185.0, running_time: 0.17083406448364258
+time: 1200.0
+Step time:  0.1196293830871582
+time: 1200.0, running_time: 0.15673565864562988
+time: 1215.0
+Step time:  0.0955655574798584
+time: 1215.0, running_time: 0.12896990776062012
+time: 1230.0
+Step time:  0.14025568962097168
+time: 1230.0, running_time: 0.18086528778076172
+time: 1245.0
+Step time:  0.10749387741088867
+time: 1245.0, running_time: 0.1427450180053711
+time: 1260.0
+Step time:  0.10772347450256348
+time: 1260.0, running_time: 0.14286494255065918
+time: 1275.0
+Step time:  0.10881257057189941
+time: 1275.0, running_time: 0.14491724967956543
+time: 1290.0
+Step time:  0.1428380012512207
+time: 1290.0, running_time: 0.1813204288482666
+time: 1305.0
+Step time:  0.11525249481201172
+time: 1305.0, running_time: 0.14737725257873535
+time: 1320.0
+Step time:  0.10909891128540039
+time: 1320.0, running_time: 0.1442394256591797
+time: 1335.0
+Step time:  0.1303410530090332
+time: 1335.0, running_time: 0.16727805137634277
+time: 1350.0
+Step time:  0.1220405101776123
+time: 1350.0, running_time: 0.16858553886413574
+time: 1365.0
+Step time:  0.09581637382507324
+time: 1365.0, running_time: 0.14011836051940918
+time: 1380.0
+Step time:  0.09989237785339355
+time: 1380.0, running_time: 0.13496875762939453
+time: 1395.0
+Step time:  0.09534072875976562
+time: 1395.0, running_time: 0.13088321685791016
+time: 1410.0
+Step time:  0.0928797721862793
+time: 1410.0, running_time: 0.12652087211608887
+time: 1425.0
+Step time:  0.11389470100402832
+time: 1425.0, running_time: 0.15007495880126953
+time: 1440.0
+Step time:  0.10051488876342773
+time: 1440.0, running_time: 0.14112067222595215
+time: 1455.0
+Step time:  0.10620260238647461
+time: 1455.0, running_time: 0.14189457893371582
+time: 1470.0
+Step time:  0.1036367416381836
+time: 1470.0, running_time: 0.14277410507202148
+time: 1485.0
+Step time:  0.10272574424743652
+time: 1485.0, running_time: 0.139404296875
+time: 1500.0
+Step time:  0.10673737525939941
+time: 1500.0, running_time: 0.1417546272277832
+time: 1515.0
+Step time:  0.11067557334899902
+time: 1515.0, running_time: 0.14966535568237305
+time: 1530.0
+Step time:  0.12953591346740723
+time: 1530.0, running_time: 0.16633129119873047
+time: 1545.0
+Step time:  0.10181093215942383
+time: 1545.0, running_time: 0.13502025604248047
+time: 1560.0
+Step time:  0.10233426094055176
+time: 1560.0, running_time: 0.1354844570159912
+time: 1575.0
+Step time:  0.1315155029296875
+time: 1575.0, running_time: 0.17348194122314453
+time: 1590.0
+Step time:  0.09767031669616699
+time: 1590.0, running_time: 0.13335013389587402
+time: 1605.0
+Step time:  0.08464169502258301
+time: 1605.0, running_time: 0.1176919937133789
+time: 1620.0
+Step time:  0.47854137420654297
+time: 1620.0, running_time: 0.5111165046691895
+time: 1635.0
+Step time:  0.10689711570739746
+time: 1635.0, running_time: 0.14440155029296875
+time: 1650.0
+Step time:  0.10536742210388184
+time: 1650.0, running_time: 0.13918685913085938
+time: 1665.0
+Step time:  0.11447954177856445
+time: 1665.0, running_time: 0.1475224494934082
+time: 1680.0
+Step time:  0.1230173110961914
+time: 1680.0, running_time: 0.15686511993408203
+time: 1695.0
+Step time:  0.1486954689025879
+time: 1695.0, running_time: 0.1943211555480957
+time: 1710.0
+Step time:  0.1505908966064453
+time: 1710.0, running_time: 0.19623827934265137
+time: 1725.0
+Step time:  0.12131810188293457
+time: 1725.0, running_time: 0.16732501983642578
+time: 1740.0
+Step time:  0.11587691307067871
+time: 1740.0, running_time: 0.15148711204528809
+time: 1755.0
+Step time:  0.13378500938415527
+time: 1755.0, running_time: 0.1694622039794922
+time: 1770.0
+Step time:  0.13215112686157227
+time: 1770.0, running_time: 0.177947998046875
+time: 1785.0
+Step time:  0.11369490623474121
+time: 1785.0, running_time: 0.14951682090759277
+time: 1800.0
+Step time:  0.13749980926513672
+time: 1800.0, running_time: 0.17397332191467285
+time: 1815.0
+Step time:  0.15041065216064453
+time: 1815.0, running_time: 0.1883554458618164
+time: 1830.0
+Step time:  0.10472965240478516
+time: 1830.0, running_time: 0.15261030197143555
+time: 1845.0
+Step time:  0.11305665969848633
+time: 1845.0, running_time: 0.15924310684204102
+time: 1860.0
+Step time:  0.10392284393310547
+time: 1860.0, running_time: 0.13672423362731934
+time: 1875.0
+Step time:  0.10689949989318848
+time: 1875.0, running_time: 0.1398606300354004
+time: 1890.0
+Step time:  0.10720157623291016
+time: 1890.0, running_time: 0.139970064163208
+time: 1905.0
+Step time:  0.16071486473083496
+time: 1905.0, running_time: 0.1946430206298828
+time: 1920.0
+Step time:  0.11445403099060059
+time: 1920.0, running_time: 0.14705753326416016
+time: 1935.0
+Step time:  0.12709712982177734
+time: 1935.0, running_time: 0.16321253776550293
+time: 1950.0
+Step time:  0.12880659103393555
+time: 1950.0, running_time: 0.17642712593078613
+time: 1965.0
+Step time:  0.13704895973205566
+time: 1965.0, running_time: 0.17119121551513672
+time: 1980.0
+Step time:  0.1233217716217041
+time: 1980.0, running_time: 0.1607067584991455
+time: 1995.0
+Step time:  0.13354015350341797
+time: 1995.0, running_time: 0.17033147811889648
+time: 2010.0
+Step time:  0.15215086936950684
+time: 2010.0, running_time: 0.1870894432067871
+time: 2025.0
+Step time:  0.12349891662597656
+time: 2025.0, running_time: 0.1648106575012207
+time: 2040.0
+Step time:  0.13048386573791504
+time: 2040.0, running_time: 0.1654949188232422
+time: 2055.0
+Step time:  0.14492106437683105
+time: 2055.0, running_time: 0.1900782585144043
+time: 2070.0
+Step time:  0.12271928787231445
+time: 2070.0, running_time: 0.1558687686920166
+time: 2085.0
+Step time:  0.12438464164733887
+time: 2085.0, running_time: 0.1577310562133789
+time: 2100.0
+Step time:  0.12674355506896973
+time: 2100.0, running_time: 0.1636333465576172
+time: 2115.0
+Step time:  0.11979269981384277
+time: 2115.0, running_time: 0.152662992477417
+time: 2130.0
+Step time:  0.12191987037658691
+time: 2130.0, running_time: 0.1570727825164795
+time: 2145.0
+Step time:  0.12852907180786133
+time: 2145.0, running_time: 0.16385412216186523
+time: 2160.0
+Step time:  0.12754154205322266
+time: 2160.0, running_time: 0.16283965110778809
+time: 2175.0
+Step time:  0.12697720527648926
+time: 2175.0, running_time: 0.1626272201538086
+time: 2190.0
+Step time:  0.1231379508972168
+time: 2190.0, running_time: 0.15895867347717285
+time: 2205.0
+Step time:  0.1318213939666748
+time: 2205.0, running_time: 0.1667940616607666
+time: 2220.0
+Step time:  0.1306147575378418
+time: 2220.0, running_time: 0.1673271656036377
+time: 2235.0
+Step time:  0.15024924278259277
+time: 2235.0, running_time: 0.18652701377868652
+time: 2250.0
+Step time:  0.1333153247833252
+time: 2250.0, running_time: 0.16889214515686035
+time: 2265.0
+Step time:  0.13653039932250977
+time: 2265.0, running_time: 0.16973304748535156
+time: 2280.0
+Step time:  0.13615131378173828
+time: 2280.0, running_time: 0.16936779022216797
+time: 2295.0
+Step time:  0.16112327575683594
+time: 2295.0, running_time: 0.19452905654907227
+time: 2310.0
+Step time:  0.13732075691223145
+time: 2310.0, running_time: 0.17182064056396484
+time: 2325.0
+Step time:  0.1406083106994629
+time: 2325.0, running_time: 0.17739272117614746
+time: 2340.0
+Step time:  0.1468343734741211
+time: 2340.0, running_time: 0.18213176727294922
+time: 2355.0
+Step time:  0.1301252841949463
+time: 2355.0, running_time: 0.16282248497009277
+time: 2370.0
+Step time:  0.12880182266235352
+time: 2370.0, running_time: 0.16448545455932617
+time: 2385.0
+Step time:  0.13118839263916016
+time: 2385.0, running_time: 0.16744756698608398
+time: 2400.0
+Step time:  0.13960003852844238
+time: 2400.0, running_time: 0.17431354522705078
+time: 2415.0
+Step time:  0.1364576816558838
+time: 2415.0, running_time: 0.16940569877624512
+time: 2430.0
+Step time:  0.1354682445526123
+time: 2430.0, running_time: 0.17095184326171875
+time: 2445.0
+Step time:  0.1374523639678955
+time: 2445.0, running_time: 0.17340636253356934
+time: 2460.0
+Step time:  0.16087603569030762
+time: 2460.0, running_time: 0.2054429054260254
+time: 2475.0
+Step time:  0.13790512084960938
+time: 2475.0, running_time: 0.17346858978271484
+time: 2490.0
+Step time:  0.14587783813476562
+time: 2490.0, running_time: 0.17962169647216797
+time: 2505.0
+Step time:  0.16344594955444336
+time: 2505.0, running_time: 0.1996004581451416
+time: 2520.0
+Step time:  0.6030316352844238
+time: 2520.0, running_time: 0.640261173248291
+time: 2535.0
+Step time:  0.15968060493469238
+time: 2535.0, running_time: 0.19296884536743164
+time: 2550.0
+Step time:  0.14308714866638184
+time: 2550.0, running_time: 0.17597556114196777
+time: 2565.0
+Step time:  0.15106606483459473
+time: 2565.0, running_time: 0.18936896324157715
+time: 2580.0
+Step time:  0.16298890113830566
+time: 2580.0, running_time: 0.19798922538757324
+time: 2595.0
+Step time:  0.13533425331115723
+time: 2595.0, running_time: 0.17429828643798828
+time: 2610.0
+Step time:  0.13093328475952148
+time: 2610.0, running_time: 0.16327905654907227
+time: 2625.0
+Step time:  0.14316272735595703
+time: 2625.0, running_time: 0.17907142639160156
+time: 2640.0
+Step time:  0.14193439483642578
+time: 2640.0, running_time: 0.17787647247314453
+time: 2655.0
+Step time:  0.13769054412841797
+time: 2655.0, running_time: 0.1746807098388672
+time: 2670.0
+Step time:  0.1385045051574707
+time: 2670.0, running_time: 0.1710832118988037
+time: 2685.0
+Step time:  0.1518089771270752
+time: 2685.0, running_time: 0.1870560646057129
+time: 2700.0
+Step time:  0.15231966972351074
+time: 2700.0, running_time: 0.18674755096435547
+time: 2715.0
+Step time:  0.14887404441833496
+time: 2715.0, running_time: 0.18357563018798828
+time: 2730.0
+Step time:  0.14614367485046387
+time: 2730.0, running_time: 0.17928218841552734
+time: 2745.0
+Step time:  0.14044785499572754
+time: 2745.0, running_time: 0.17324376106262207
+time: 2760.0
+Step time:  0.14576387405395508
+time: 2760.0, running_time: 0.17839884757995605
+time: 2775.0
+Step time:  0.15099120140075684
+time: 2775.0, running_time: 0.18769574165344238
+time: 2790.0
+Step time:  0.14566731452941895
+time: 2790.0, running_time: 0.17868304252624512
+time: 2805.0
+Step time:  0.15963244438171387
+time: 2805.0, running_time: 0.19494342803955078
+time: 2820.0
+Step time:  0.1791696548461914
+time: 2820.0, running_time: 0.2161574363708496
+time: 2835.0
+Step time:  0.1682567596435547
+time: 2835.0, running_time: 0.2125692367553711
+time: 2850.0
+Step time:  0.1595320701599121
+time: 2850.0, running_time: 0.20734739303588867
+time: 2865.0
+Step time:  0.1860949993133545
+time: 2865.0, running_time: 0.22043657302856445
+time: 2880.0
+Step time:  0.1406564712524414
+time: 2880.0, running_time: 0.17511987686157227
+time: 2895.0
+Step time:  0.13630175590515137
+time: 2895.0, running_time: 0.17043614387512207
+time: 2910.0
+Step time:  0.13634896278381348
+time: 2910.0, running_time: 0.17011141777038574
+time: 2925.0
+Step time:  0.13551807403564453
+time: 2925.0, running_time: 0.16872787475585938
+time: 2940.0
+Step time:  0.14322113990783691
+time: 2940.0, running_time: 0.17597222328186035
+time: 2955.0
+Step time:  0.1483755111694336
+time: 2955.0, running_time: 0.18144989013671875
+time: 2970.0
+Step time:  0.15132832527160645
+time: 2970.0, running_time: 0.18857169151306152
+time: 2985.0
+Step time:  0.14846372604370117
+time: 2985.0, running_time: 0.18468046188354492
+time: 3000.0
+Step time:  0.16274690628051758
+time: 3000.0, running_time: 0.1977386474609375
+time: 3015.0
+Step time:  0.17661786079406738
+time: 3015.0, running_time: 0.2134568691253662
+time: 3030.0
+Step time:  0.19016098976135254
+time: 3030.0, running_time: 0.2280433177947998
+time: 3045.0
+Step time:  0.14542269706726074
+time: 3045.0, running_time: 0.1827852725982666
+time: 3060.0
+Step time:  0.14318561553955078
+time: 3060.0, running_time: 0.17712926864624023
+time: 3075.0
+Step time:  0.15291070938110352
+time: 3075.0, running_time: 0.19166159629821777
+time: 3090.0
+Step time:  0.1398179531097412
+time: 3090.0, running_time: 0.17327141761779785
+time: 3105.0
+Step time:  0.13625264167785645
+time: 3105.0, running_time: 0.169769287109375
+time: 3120.0
+Step time:  0.14578461647033691
+time: 3120.0, running_time: 0.18323898315429688
+time: 3135.0
+Step time:  0.16337156295776367
+time: 3135.0, running_time: 0.1971578598022461
+time: 3150.0
+Step time:  0.1713545322418213
+time: 3150.0, running_time: 0.20595526695251465
+time: 3165.0
+Step time:  0.1801760196685791
+time: 3165.0, running_time: 0.2285292148590088
+time: 3180.0
+Step time:  0.16883492469787598
+time: 3180.0, running_time: 0.2026078701019287
+time: 3195.0
+Step time:  0.14970088005065918
+time: 3195.0, running_time: 0.1860520839691162
+time: 3210.0
+Step time:  0.1631929874420166
+time: 3210.0, running_time: 0.19757652282714844
+time: 3225.0
+Step time:  0.14644193649291992
+time: 3225.0, running_time: 0.1809990406036377
+time: 3240.0
+Step time:  0.1417407989501953
+time: 3240.0, running_time: 0.1751565933227539
+time: 3255.0
+Step time:  0.15392422676086426
+time: 3255.0, running_time: 0.19145846366882324
+time: 3270.0
+Step time:  0.1270463466644287
+time: 3270.0, running_time: 0.1604316234588623
+time: 3285.0
+Step time:  0.16211652755737305
+time: 3285.0, running_time: 0.19572806358337402
+time: 3300.0
+Step time:  0.1836996078491211
+time: 3300.0, running_time: 0.2285475730895996
+time: 3315.0
+Step time:  0.16902709007263184
+time: 3315.0, running_time: 0.21922063827514648
+time: 3330.0
+Step time:  0.15359973907470703
+time: 3330.0, running_time: 0.1884760856628418
+time: 3345.0
+Step time:  0.14062881469726562
+time: 3345.0, running_time: 0.1763143539428711
+time: 3360.0
+Step time:  0.1689453125
+time: 3360.0, running_time: 0.20234394073486328
+time: 3375.0
+Step time:  0.16201186180114746
+time: 3375.0, running_time: 0.19936513900756836
+time: 3390.0
+Step time:  0.16788578033447266
+time: 3390.0, running_time: 0.20128226280212402
+time: 3405.0
+Step time:  0.1565549373626709
+time: 3405.0, running_time: 0.18978357315063477
+time: 3420.0
+Step time:  0.14257216453552246
+time: 3420.0, running_time: 0.1760694980621338
+time: 3435.0
+Step time:  0.13819122314453125
+time: 3435.0, running_time: 0.17275071144104004
+time: 3450.0
+Step time:  0.13973188400268555
+time: 3450.0, running_time: 0.17225074768066406
+time: 3465.0
+Step time:  0.1478724479675293
+time: 3465.0, running_time: 0.18118858337402344
+time: 3480.0
+Step time:  0.17816734313964844
+time: 3480.0, running_time: 0.21162700653076172
+time: 3495.0
+Step time:  0.14701437950134277
+time: 3495.0, running_time: 0.18224835395812988
+time: 3510.0
+Step time:  0.1430659294128418
+time: 3510.0, running_time: 0.17598915100097656
+time: 3525.0
+Step time:  0.14402079582214355
+time: 3525.0, running_time: 0.1768350601196289
+time: 3540.0
+Step time:  0.15704584121704102
+time: 3540.0, running_time: 0.1908245086669922
+time: 3555.0
+Step time:  0.13750863075256348
+time: 3555.0, running_time: 0.17419147491455078
+time: 3570.0
+Step time:  0.1418745517730713
+time: 3570.0, running_time: 0.1744096279144287
+time: 3585.0
+Step time:  0.14914822578430176
+time: 3585.0, running_time: 0.18200421333312988
+start logging.......................
+before
+Batch log for inter  0
+end
+before join
+end join
+============== cityflow process end ===============
+reset_env_time:  0.07759833335876465
+running_time:  39.4604754447937
+log_time:  1.9610955715179443
+generator_wrapper end
+==============  make samples =============
+generator_0
+Load data for system in  generator_0
+make reward for inter 0 in folder generator_0
+==============  update network =============
+Number of agents:  1
+Model: "model_2"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 12, 32)]             0         []                            
+                                                                                                  
+ state_encoder (Dense)       (None, 12, 64)               2112      ['feature[0][0]']             
+                                                                                                  
+ state_norm (LayerNormaliza  (None, 12, 64)               128       ['state_encoder[0][0]']       
+ tion)                                                                                            
+                                                                                                  
+ knowledge_embed (Dense)     (None, 12, 64)               4160      ['state_norm[0][0]']          
+                                                                                                  
+ tf.math.multiply_2 (TFOpLa  (None, 12, 64)               0         ['knowledge_embed[0][0]']     
+ mbda)                                                                                            
+                                                                                                  
+ tf.__operators__.add_10 (T  (None, 12, 64)               0         ['state_norm[0][0]',          
+ FOpLambda)                                                          'tf.math.multiply_2[0][0]']  
+                                                                                                  
+ reasoning_attention_0 (Mul  (None, 12, 64)               16640     ['tf.__operators__.add_10[0][0
+ tiHeadAttention)                                                   ]',                           
+                                                                     'tf.__operators__.add_10[0][0
+                                                                    ]']                           
+                                                                                                  
+ tf.__operators__.add_11 (T  (None, 12, 64)               0         ['tf.__operators__.add_10[0][0
+ FOpLambda)                                                         ]',                           
+                                                                     'reasoning_attention_0[0][0]'
+                                                                    ]                             
+                                                                                                  
+ reasoning_norm_0 (LayerNor  (None, 12, 64)               128       ['tf.__operators__.add_11[0][0
+ malization)                                                        ]']                           
+                                                                                                  
+ reasoning_ff1_0 (Dense)     (None, 12, 128)              8320      ['reasoning_norm_0[0][0]']    
+                                                                                                  
+ reasoning_ff2_0 (Dense)     (None, 12, 64)               8256      ['reasoning_ff1_0[0][0]']     
+                                                                                                  
+ tf.__operators__.add_12 (T  (None, 12, 64)               0         ['reasoning_norm_0[0][0]',    
+ FOpLambda)                                                          'reasoning_ff2_0[0][0]']     
+                                                                                                  
+ reasoning_ff_norm_0 (Layer  (None, 12, 64)               128       ['tf.__operators__.add_12[0][0
+ Normalization)                                                     ]']                           
+                                                                                                  
+ reasoning_attention_1 (Mul  (None, 12, 64)               16640     ['reasoning_ff_norm_0[0][0]', 
+ tiHeadAttention)                                                    'reasoning_ff_norm_0[0][0]'] 
+                                                                                                  
+ tf.__operators__.add_13 (T  (None, 12, 64)               0         ['reasoning_ff_norm_0[0][0]', 
+ FOpLambda)                                                          'reasoning_attention_1[0][0]'
+                                                                    ]                             
+                                                                                                  
+ reasoning_norm_1 (LayerNor  (None, 12, 64)               128       ['tf.__operators__.add_13[0][0
+ malization)                                                        ]']                           
+                                                                                                  
+ reasoning_ff1_1 (Dense)     (None, 12, 128)              8320      ['reasoning_norm_1[0][0]']    
+                                                                                                  
+ reasoning_ff2_1 (Dense)     (None, 12, 64)               8256      ['reasoning_ff1_1[0][0]']     
+                                                                                                  
+ tf.__operators__.add_14 (T  (None, 12, 64)               0         ['reasoning_norm_1[0][0]',    
+ FOpLambda)                                                          'reasoning_ff2_1[0][0]']     
+                                                                                                  
+ reasoning_ff_norm_1 (Layer  (None, 12, 64)               128       ['tf.__operators__.add_14[0][0
+ Normalization)                                                     ]']                           
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 12, 5, 12)]          0         []                            
+ er)                                                                                              
+                                                                                                  
+ repeat_vector3d_2 (RepeatV  (None, 12, 12, 64)           0         ['reasoning_ff_norm_1[0][0]'] 
+ ector3D)                                                                                         
+                                                                                                  
+ lambda_2 (Lambda)           (None, 12, 5, 64)            0         ['adjacency_matrix[0][0]',    
+                                                                     'repeat_vector3d_2[0][0]']   
+                                                                                                  
+ neighbor_context (Dense)    (None, 12, 5, 64)            4160      ['lambda_2[0][0]']            
+                                                                                                  
+ avg_neighbor (Lambda)       (None, 12, 64)               0         ['neighbor_context[0][0]']    
+                                                                                                  
+ concatenate_2 (Concatenate  (None, 12, 128)              0         ['reasoning_ff_norm_1[0][0]', 
+ )                                                                   'avg_neighbor[0][0]']        
+                                                                                                  
+ context_fusion (Dense)      (None, 12, 64)               8256      ['concatenate_2[0][0]']       
+                                                                                                  
+ decision_layer (Dense)      (None, 12, 32)               2080      ['context_fusion[0][0]']      
+                                                                                                  
+ action_layer (Dense)        (None, 12, 4)                132       ['decision_layer[0][0]']      
+                                                                                                  
+==================================================================================================
+Total params: 87972 (343.64 KB)
+Trainable params: 87972 (343.64 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Model: "model_3"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 12, 32)]             0         []                            
+                                                                                                  
+ state_encoder (Dense)       (None, 12, 64)               2112      ['feature[0][0]']             
+                                                                                                  
+ state_norm (LayerNormaliza  (None, 12, 64)               128       ['state_encoder[0][0]']       
+ tion)                                                                                            
+                                                                                                  
+ knowledge_embed (Dense)     (None, 12, 64)               4160      ['state_norm[0][0]']          
+                                                                                                  
+ tf.math.multiply_3 (TFOpLa  (None, 12, 64)               0         ['knowledge_embed[0][0]']     
+ mbda)                                                                                            
+                                                                                                  
+ tf.__operators__.add_15 (T  (None, 12, 64)               0         ['state_norm[0][0]',          
+ FOpLambda)                                                          'tf.math.multiply_3[0][0]']  
+                                                                                                  
+ reasoning_attention_0 (Mul  (None, 12, 64)               16640     ['tf.__operators__.add_15[0][0
+ tiHeadAttention)                                                   ]',                           
+                                                                     'tf.__operators__.add_15[0][0
+                                                                    ]']                           
+                                                                                                  
+ tf.__operators__.add_16 (T  (None, 12, 64)               0         ['tf.__operators__.add_15[0][0
+ FOpLambda)                                                         ]',                           
+                                                                     'reasoning_attention_0[0][0]'
+                                                                    ]                             
+                                                                                                  
+ reasoning_norm_0 (LayerNor  (None, 12, 64)               128       ['tf.__operators__.add_16[0][0
+ malization)                                                        ]']                           
+                                                                                                  
+ reasoning_ff1_0 (Dense)     (None, 12, 128)              8320      ['reasoning_norm_0[0][0]']    
+                                                                                                  
+ reasoning_ff2_0 (Dense)     (None, 12, 64)               8256      ['reasoning_ff1_0[0][0]']     
+                                                                                                  
+ tf.__operators__.add_17 (T  (None, 12, 64)               0         ['reasoning_norm_0[0][0]',    
+ FOpLambda)                                                          'reasoning_ff2_0[0][0]']     
+                                                                                                  
+ reasoning_ff_norm_0 (Layer  (None, 12, 64)               128       ['tf.__operators__.add_17[0][0
+ Normalization)                                                     ]']                           
+                                                                                                  
+ reasoning_attention_1 (Mul  (None, 12, 64)               16640     ['reasoning_ff_norm_0[0][0]', 
+ tiHeadAttention)                                                    'reasoning_ff_norm_0[0][0]'] 
+                                                                                                  
+ tf.__operators__.add_18 (T  (None, 12, 64)               0         ['reasoning_ff_norm_0[0][0]', 
+ FOpLambda)                                                          'reasoning_attention_1[0][0]'
+                                                                    ]                             
+                                                                                                  
+ reasoning_norm_1 (LayerNor  (None, 12, 64)               128       ['tf.__operators__.add_18[0][0
+ malization)                                                        ]']                           
+                                                                                                  
+ reasoning_ff1_1 (Dense)     (None, 12, 128)              8320      ['reasoning_norm_1[0][0]']    
+                                                                                                  
+ reasoning_ff2_1 (Dense)     (None, 12, 64)               8256      ['reasoning_ff1_1[0][0]']     
+                                                                                                  
+ tf.__operators__.add_19 (T  (None, 12, 64)               0         ['reasoning_norm_1[0][0]',    
+ FOpLambda)                                                          'reasoning_ff2_1[0][0]']     
+                                                                                                  
+ reasoning_ff_norm_1 (Layer  (None, 12, 64)               128       ['tf.__operators__.add_19[0][0
+ Normalization)                                                     ]']                           
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 12, 5, 12)]          0         []                            
+ er)                                                                                              
+                                                                                                  
+ repeat_vector3d_3 (RepeatV  (None, 12, 12, 64)           0         ['reasoning_ff_norm_1[0][0]'] 
+ ector3D)                                                                                         
+                                                                                                  
+ lambda_3 (Lambda)           (None, 12, 5, 64)            0         ['adjacency_matrix[0][0]',    
+                                                                     'repeat_vector3d_3[0][0]']   
+                                                                                                  
+ neighbor_context (Dense)    (None, 12, 5, 64)            4160      ['lambda_3[0][0]']            
+                                                                                                  
+ avg_neighbor (Lambda)       (None, 12, 64)               0         ['neighbor_context[0][0]']    
+                                                                                                  
+ concatenate_3 (Concatenate  (None, 12, 128)              0         ['reasoning_ff_norm_1[0][0]', 
+ )                                                                   'avg_neighbor[0][0]']        
+                                                                                                  
+ context_fusion (Dense)      (None, 12, 64)               8256      ['concatenate_3[0][0]']       
+                                                                                                  
+ decision_layer (Dense)      (None, 12, 32)               2080      ['context_fusion[0][0]']      
+                                                                                                  
+ action_layer (Dense)        (None, 12, 4)                132       ['decision_layer[0][0]']      
+                                                                                                  
+==================================================================================================
+Total params: 87972 (343.64 KB)
+Trainable params: 87972 (343.64 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Start load samples at 1768130049.937835
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+load_sample for inter 0
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+update_network_for_agents 1
+update agent 0
+Epoch 1/100
+17/17 - 6s - loss: 0.1767 - val_loss: 0.1470 - 6s/epoch - 373ms/step
+Epoch 2/100
+17/17 - 0s - loss: 0.1676 - val_loss: 0.1442 - 201ms/epoch - 12ms/step
+Epoch 3/100
+17/17 - 0s - loss: 0.1635 - val_loss: 0.1422 - 200ms/epoch - 12ms/step
+Epoch 4/100
+17/17 - 0s - loss: 0.1621 - val_loss: 0.1400 - 200ms/epoch - 12ms/step
+Epoch 5/100
+17/17 - 0s - loss: 0.1590 - val_loss: 0.1387 - 199ms/epoch - 12ms/step
+Epoch 6/100
+17/17 - 0s - loss: 0.1565 - val_loss: 0.1387 - 193ms/epoch - 11ms/step
+Epoch 7/100
+17/17 - 0s - loss: 0.1540 - val_loss: 0.1387 - 185ms/epoch - 11ms/step
+Epoch 8/100
+17/17 - 0s - loss: 0.1519 - val_loss: 0.1387 - 188ms/epoch - 11ms/step
+Epoch 9/100
+17/17 - 0s - loss: 0.1495 - val_loss: 0.1391 - 185ms/epoch - 11ms/step
+Epoch 10/100
+17/17 - 0s - loss: 0.1472 - val_loss: 0.1410 - 184ms/epoch - 11ms/step
+Epoch 11/100
+17/17 - 0s - loss: 0.1437 - val_loss: 0.1432 - 184ms/epoch - 11ms/step
+Epoch 12/100
+17/17 - 0s - loss: 0.1411 - val_loss: 0.1456 - 184ms/epoch - 11ms/step
+Epoch 13/100
+17/17 - 0s - loss: 0.1375 - val_loss: 0.1486 - 183ms/epoch - 11ms/step
+Epoch 14/100
+17/17 - 0s - loss: 0.1324 - val_loss: 0.1568 - 183ms/epoch - 11ms/step
+Epoch 15/100
+17/17 - 0s - loss: 0.1322 - val_loss: 0.1514 - 180ms/epoch - 11ms/step
+updater_wrapper end
+==============  test evaluation =============
+Model: "model_4"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 12, 32)]             0         []                            
+                                                                                                  
+ state_encoder (Dense)       (None, 12, 64)               2112      ['feature[0][0]']             
+                                                                                                  
+ state_norm (LayerNormaliza  (None, 12, 64)               128       ['state_encoder[0][0]']       
+ tion)                                                                                            
+                                                                                                  
+ knowledge_embed (Dense)     (None, 12, 64)               4160      ['state_norm[0][0]']          
+                                                                                                  
+ tf.math.multiply_4 (TFOpLa  (None, 12, 64)               0         ['knowledge_embed[0][0]']     
+ mbda)                                                                                            
+                                                                                                  
+ tf.__operators__.add_20 (T  (None, 12, 64)               0         ['state_norm[0][0]',          
+ FOpLambda)                                                          'tf.math.multiply_4[0][0]']  
+                                                                                                  
+ reasoning_attention_0 (Mul  (None, 12, 64)               16640     ['tf.__operators__.add_20[0][0
+ tiHeadAttention)                                                   ]',                           
+                                                                     'tf.__operators__.add_20[0][0
+                                                                    ]']                           
+                                                                                                  
+ tf.__operators__.add_21 (T  (None, 12, 64)               0         ['tf.__operators__.add_20[0][0
+ FOpLambda)                                                         ]',                           
+                                                                     'reasoning_attention_0[0][0]'
+                                                                    ]                             
+                                                                                                  
+ reasoning_norm_0 (LayerNor  (None, 12, 64)               128       ['tf.__operators__.add_21[0][0
+ malization)                                                        ]']                           
+                                                                                                  
+ reasoning_ff1_0 (Dense)     (None, 12, 128)              8320      ['reasoning_norm_0[0][0]']    
+                                                                                                  
+ reasoning_ff2_0 (Dense)     (None, 12, 64)               8256      ['reasoning_ff1_0[0][0]']     
+                                                                                                  
+ tf.__operators__.add_22 (T  (None, 12, 64)               0         ['reasoning_norm_0[0][0]',    
+ FOpLambda)                                                          'reasoning_ff2_0[0][0]']     
+                                                                                                  
+ reasoning_ff_norm_0 (Layer  (None, 12, 64)               128       ['tf.__operators__.add_22[0][0
+ Normalization)                                                     ]']                           
+                                                                                                  
+ reasoning_attention_1 (Mul  (None, 12, 64)               16640     ['reasoning_ff_norm_0[0][0]', 
+ tiHeadAttention)                                                    'reasoning_ff_norm_0[0][0]'] 
+                                                                                                  
+ tf.__operators__.add_23 (T  (None, 12, 64)               0         ['reasoning_ff_norm_0[0][0]', 
+ FOpLambda)                                                          'reasoning_attention_1[0][0]'
+                                                                    ]                             
+                                                                                                  
+ reasoning_norm_1 (LayerNor  (None, 12, 64)               128       ['tf.__operators__.add_23[0][0
+ malization)                                                        ]']                           
+                                                                                                  
+ reasoning_ff1_1 (Dense)     (None, 12, 128)              8320      ['reasoning_norm_1[0][0]']    
+                                                                                                  
+ reasoning_ff2_1 (Dense)     (None, 12, 64)               8256      ['reasoning_ff1_1[0][0]']     
+                                                                                                  
+ tf.__operators__.add_24 (T  (None, 12, 64)               0         ['reasoning_norm_1[0][0]',    
+ FOpLambda)                                                          'reasoning_ff2_1[0][0]']     
+                                                                                                  
+ reasoning_ff_norm_1 (Layer  (None, 12, 64)               128       ['tf.__operators__.add_24[0][0
+ Normalization)                                                     ]']                           
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 12, 5, 12)]          0         []                            
+ er)                                                                                              
+                                                                                                  
+ repeat_vector3d_4 (RepeatV  (None, 12, 12, 64)           0         ['reasoning_ff_norm_1[0][0]'] 
+ ector3D)                                                                                         
+                                                                                                  
+ lambda_4 (Lambda)           (None, 12, 5, 64)            0         ['adjacency_matrix[0][0]',    
+                                                                     'repeat_vector3d_4[0][0]']   
+                                                                                                  
+ neighbor_context (Dense)    (None, 12, 5, 64)            4160      ['lambda_4[0][0]']            
+                                                                                                  
+ avg_neighbor (Lambda)       (None, 12, 64)               0         ['neighbor_context[0][0]']    
+                                                                                                  
+ concatenate_4 (Concatenate  (None, 12, 128)              0         ['reasoning_ff_norm_1[0][0]', 
+ )                                                                   'avg_neighbor[0][0]']        
+                                                                                                  
+ context_fusion (Dense)      (None, 12, 64)               8256      ['concatenate_4[0][0]']       
+                                                                                                  
+ decision_layer (Dense)      (None, 12, 32)               2080      ['context_fusion[0][0]']      
+                                                                                                  
+ action_layer (Dense)        (None, 12, 4)                132       ['decision_layer[0][0]']      
+                                                                                                  
+==================================================================================================
+Total params: 87972 (343.64 KB)
+Trainable params: 87972 (343.64 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Model: "model_5"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 12, 32)]             0         []                            
+                                                                                                  
+ state_encoder (Dense)       (None, 12, 64)               2112      ['feature[0][0]']             
+                                                                                                  
+ state_norm (LayerNormaliza  (None, 12, 64)               128       ['state_encoder[0][0]']       
+ tion)                                                                                            
+                                                                                                  
+ knowledge_embed (Dense)     (None, 12, 64)               4160      ['state_norm[0][0]']          
+                                                                                                  
+ tf.math.multiply_5 (TFOpLa  (None, 12, 64)               0         ['knowledge_embed[0][0]']     
+ mbda)                                                                                            
+                                                                                                  
+ tf.__operators__.add_25 (T  (None, 12, 64)               0         ['state_norm[0][0]',          
+ FOpLambda)                                                          'tf.math.multiply_5[0][0]']  
+                                                                                                  
+ reasoning_attention_0 (Mul  (None, 12, 64)               16640     ['tf.__operators__.add_25[0][0
+ tiHeadAttention)                                                   ]',                           
+                                                                     'tf.__operators__.add_25[0][0
+                                                                    ]']                           
+                                                                                                  
+ tf.__operators__.add_26 (T  (None, 12, 64)               0         ['tf.__operators__.add_25[0][0
+ FOpLambda)                                                         ]',                           
+                                                                     'reasoning_attention_0[0][0]'
+                                                                    ]                             
+                                                                                                  
+ reasoning_norm_0 (LayerNor  (None, 12, 64)               128       ['tf.__operators__.add_26[0][0
+ malization)                                                        ]']                           
+                                                                                                  
+ reasoning_ff1_0 (Dense)     (None, 12, 128)              8320      ['reasoning_norm_0[0][0]']    
+                                                                                                  
+ reasoning_ff2_0 (Dense)     (None, 12, 64)               8256      ['reasoning_ff1_0[0][0]']     
+                                                                                                  
+ tf.__operators__.add_27 (T  (None, 12, 64)               0         ['reasoning_norm_0[0][0]',    
+ FOpLambda)                                                          'reasoning_ff2_0[0][0]']     
+                                                                                                  
+ reasoning_ff_norm_0 (Layer  (None, 12, 64)               128       ['tf.__operators__.add_27[0][0
+ Normalization)                                                     ]']                           
+                                                                                                  
+ reasoning_attention_1 (Mul  (None, 12, 64)               16640     ['reasoning_ff_norm_0[0][0]', 
+ tiHeadAttention)                                                    'reasoning_ff_norm_0[0][0]'] 
+                                                                                                  
+ tf.__operators__.add_28 (T  (None, 12, 64)               0         ['reasoning_ff_norm_0[0][0]', 
+ FOpLambda)                                                          'reasoning_attention_1[0][0]'
+                                                                    ]                             
+                                                                                                  
+ reasoning_norm_1 (LayerNor  (None, 12, 64)               128       ['tf.__operators__.add_28[0][0
+ malization)                                                        ]']                           
+                                                                                                  
+ reasoning_ff1_1 (Dense)     (None, 12, 128)              8320      ['reasoning_norm_1[0][0]']    
+                                                                                                  
+ reasoning_ff2_1 (Dense)     (None, 12, 64)               8256      ['reasoning_ff1_1[0][0]']     
+                                                                                                  
+ tf.__operators__.add_29 (T  (None, 12, 64)               0         ['reasoning_norm_1[0][0]',    
+ FOpLambda)                                                          'reasoning_ff2_1[0][0]']     
+                                                                                                  
+ reasoning_ff_norm_1 (Layer  (None, 12, 64)               128       ['tf.__operators__.add_29[0][0
+ Normalization)                                                     ]']                           
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 12, 5, 12)]          0         []                            
+ er)                                                                                              
+                                                                                                  
+ repeat_vector3d_5 (RepeatV  (None, 12, 12, 64)           0         ['reasoning_ff_norm_1[0][0]'] 
+ ector3D)                                                                                         
+                                                                                                  
+ lambda_5 (Lambda)           (None, 12, 5, 64)            0         ['adjacency_matrix[0][0]',    
+                                                                     'repeat_vector3d_5[0][0]']   
+                                                                                                  
+ neighbor_context (Dense)    (None, 12, 5, 64)            4160      ['lambda_5[0][0]']            
+                                                                                                  
+ avg_neighbor (Lambda)       (None, 12, 64)               0         ['neighbor_context[0][0]']    
+                                                                                                  
+ concatenate_5 (Concatenate  (None, 12, 128)              0         ['reasoning_ff_norm_1[0][0]', 
+ )                                                                   'avg_neighbor[0][0]']        
+                                                                                                  
+ context_fusion (Dense)      (None, 12, 64)               8256      ['concatenate_5[0][0]']       
+                                                                                                  
+ decision_layer (Dense)      (None, 12, 32)               2080      ['context_fusion[0][0]']      
+                                                                                                  
+ action_layer (Dense)        (None, 12, 4)                132       ['decision_layer[0][0]']      
+                                                                                                  
+==================================================================================================
+Total params: 87972 (343.64 KB)
+Trainable params: 87972 (343.64 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+succeed in loading model round_0_inter_0
+ ============= self.eng.reset() to be implemented ==========
+============== error occurs in model_test ============
+Generator time:  42.92952847480774
+Making samples time: 3.308058023452759
+update_network time: 11.155920267105103
+test_evaluation time: 1.341223955154419
+round 0 ends, total_time: 58.73477602005005
+round 1 starts
+==============  generator =============
+succeed in loading model round_0_inter_0
+succeed in loading model round_0_inter_0
+Create intersection agent time:  1.0233423709869385
+make generator
+ ============= self.eng.reset() to be implemented ==========
+time: 0.0
+Step time:  0.046600341796875
+time: 0.0, running_time: 0.07932162284851074
+time: 15.0
+Step time:  0.05005526542663574
+time: 15.0, running_time: 0.0819087028503418
+time: 30.0
+Step time:  0.053601980209350586
+time: 30.0, running_time: 0.08568000793457031
+time: 45.0
+Step time:  0.05210232734680176
+time: 45.0, running_time: 0.08394312858581543
+time: 60.0
+Step time:  0.05226540565490723
+time: 60.0, running_time: 0.08777785301208496
+time: 75.0
+Step time:  0.058119773864746094
+time: 75.0, running_time: 0.09386396408081055
+time: 90.0
+Step time:  0.05377388000488281
+time: 90.0, running_time: 0.08959412574768066
+time: 105.0
+Step time:  0.059453487396240234
+time: 105.0, running_time: 0.0940546989440918
+time: 120.0
+Step time:  0.05402183532714844
+time: 120.0, running_time: 0.08861398696899414
+time: 135.0
+Step time:  0.060756683349609375
+time: 135.0, running_time: 0.09383702278137207
+time: 150.0
+Step time:  0.06115269660949707
+time: 150.0, running_time: 0.09658265113830566
+time: 165.0
+Step time:  0.06153225898742676
+time: 165.0, running_time: 0.09371495246887207
+time: 180.0
+Step time:  0.06382369995117188
+time: 180.0, running_time: 0.09620833396911621
+time: 195.0
+Step time:  0.06473231315612793
+time: 195.0, running_time: 0.09682369232177734
+time: 210.0
+Step time:  0.06643247604370117
+time: 210.0, running_time: 0.09878087043762207
+time: 225.0
+Step time:  0.06951785087585449
+time: 225.0, running_time: 0.10236287117004395
+time: 240.0
+Step time:  0.06996893882751465
+time: 240.0, running_time: 0.10282301902770996
+time: 255.0
+Step time:  0.06752419471740723
+time: 255.0, running_time: 0.10878491401672363
+time: 270.0
+Step time:  0.06663656234741211
+time: 270.0, running_time: 0.09885382652282715
+time: 285.0
+Step time:  0.06323122978210449
+time: 285.0, running_time: 0.09560346603393555
+time: 300.0
+Step time:  0.07155895233154297
+time: 300.0, running_time: 0.10463619232177734
+time: 315.0
+Step time:  0.062094688415527344
+time: 315.0, running_time: 0.09425163269042969
+time: 330.0
+Step time:  0.07035112380981445
+time: 330.0, running_time: 0.10241127014160156
+time: 345.0
+Step time:  0.07698631286621094
+time: 345.0, running_time: 0.11064982414245605
+time: 360.0
+Step time:  0.07586121559143066
+time: 360.0, running_time: 0.11160159111022949
+time: 375.0
+Step time:  0.08037638664245605
+time: 375.0, running_time: 0.1166985034942627
+time: 390.0
+Step time:  0.08138918876647949
+time: 390.0, running_time: 0.11713361740112305
+time: 405.0
+Step time:  0.08330774307250977
+time: 405.0, running_time: 0.11851358413696289
+time: 420.0
+Step time:  0.08435273170471191
+time: 420.0, running_time: 0.11928367614746094
+time: 435.0
+Step time:  0.08334994316101074
+time: 435.0, running_time: 0.11999654769897461
+time: 450.0
+Step time:  0.07922649383544922
+time: 450.0, running_time: 0.11146163940429688
+time: 465.0
+Step time:  0.07784390449523926
+time: 465.0, running_time: 0.11026239395141602
+time: 480.0
+Step time:  0.0864412784576416
+time: 480.0, running_time: 0.11992716789245605
+time: 495.0
+Step time:  0.08198833465576172
+time: 495.0, running_time: 0.11480045318603516
+time: 510.0
+Step time:  0.08687257766723633
+time: 510.0, running_time: 0.11935710906982422
+time: 525.0
+Step time:  0.08743834495544434
+time: 525.0, running_time: 0.12351036071777344
+time: 540.0
+Step time:  0.08929562568664551
+time: 540.0, running_time: 0.12457036972045898
+time: 555.0
+Step time:  0.8054399490356445
+time: 555.0, running_time: 0.8423762321472168
+time: 570.0
+Step time:  0.09369850158691406
+time: 570.0, running_time: 0.1293032169342041
+time: 585.0
+Step time:  0.0924069881439209
+time: 585.0, running_time: 0.12834405899047852
+time: 600.0
+Step time:  0.09802031517028809
+time: 600.0, running_time: 0.13612151145935059
+time: 615.0
+Step time:  0.08721280097961426
+time: 615.0, running_time: 0.12009000778198242
+time: 630.0
+Step time:  0.08264446258544922
+time: 630.0, running_time: 0.11569809913635254
+time: 645.0
+Step time:  0.08538603782653809
+time: 645.0, running_time: 0.11818695068359375
+time: 660.0
+Step time:  0.08494091033935547
+time: 660.0, running_time: 0.1175379753112793
+time: 675.0
+Step time:  0.08292245864868164
+time: 675.0, running_time: 0.11578655242919922
+time: 690.0
+Step time:  0.0908653736114502
+time: 690.0, running_time: 0.12367701530456543
+time: 705.0
+Step time:  0.08574986457824707
+time: 705.0, running_time: 0.11838626861572266
+time: 720.0
+Step time:  0.08852839469909668
+time: 720.0, running_time: 0.12131094932556152
+time: 735.0
+Step time:  0.0876610279083252
+time: 735.0, running_time: 0.12023806571960449
+time: 750.0
+Step time:  0.08488893508911133
+time: 750.0, running_time: 0.11762857437133789
+time: 765.0
+Step time:  0.09007692337036133
+time: 765.0, running_time: 0.12282752990722656
+time: 780.0
+Step time:  0.0890958309173584
+time: 780.0, running_time: 0.12196660041809082
+time: 795.0
+Step time:  0.08921694755554199
+time: 795.0, running_time: 0.12193131446838379
+time: 810.0
+Step time:  0.09000730514526367
+time: 810.0, running_time: 0.12266659736633301
+time: 825.0
+Step time:  0.08932304382324219
+time: 825.0, running_time: 0.12249279022216797
+time: 840.0
+Step time:  0.09466671943664551
+time: 840.0, running_time: 0.1278705596923828
+time: 855.0
+Step time:  0.09734773635864258
+time: 855.0, running_time: 0.1327381134033203
+time: 870.0
+Step time:  0.0931856632232666
+time: 870.0, running_time: 0.12678790092468262
+time: 885.0
+Step time:  0.09883594512939453
+time: 885.0, running_time: 0.1326146125793457
+time: 900.0
+Step time:  0.0988001823425293
+time: 900.0, running_time: 0.13245344161987305
+time: 915.0
+Step time:  0.09206366539001465
+time: 915.0, running_time: 0.1264510154724121
+time: 930.0
+Step time:  0.09291934967041016
+time: 930.0, running_time: 0.12683725357055664
+time: 945.0
+Step time:  0.09029316902160645
+time: 945.0, running_time: 0.12276935577392578
+time: 960.0
+Step time:  0.09754586219787598
+time: 960.0, running_time: 0.13022732734680176
+time: 975.0
+Step time:  0.10617589950561523
+time: 975.0, running_time: 0.14145612716674805
+time: 990.0
+Step time:  0.11188840866088867
+time: 990.0, running_time: 0.14711499214172363
+time: 1005.0
+Step time:  0.09040355682373047
+time: 1005.0, running_time: 0.12319636344909668
+time: 1020.0
+Step time:  0.09475326538085938
+time: 1020.0, running_time: 0.1283550262451172
+time: 1035.0
+Step time:  0.09320235252380371
+time: 1035.0, running_time: 0.12593841552734375
+time: 1050.0
+Step time:  0.10053682327270508
+time: 1050.0, running_time: 0.1334972381591797
+time: 1065.0
+Step time:  0.09586167335510254
+time: 1065.0, running_time: 0.12870121002197266
+time: 1080.0
+Step time:  0.10530614852905273
+time: 1080.0, running_time: 0.1382451057434082
+time: 1095.0
+Step time:  0.10525178909301758
+time: 1095.0, running_time: 0.14172911643981934
+time: 1110.0
+Step time:  0.10158228874206543
+time: 1110.0, running_time: 0.1376330852508545
+time: 1125.0
+Step time:  0.10286617279052734
+time: 1125.0, running_time: 0.13876628875732422
+time: 1140.0
+Step time:  0.10520648956298828
+time: 1140.0, running_time: 0.13781213760375977
+time: 1155.0
+Step time:  0.10302233695983887
+time: 1155.0, running_time: 0.13979649543762207
+time: 1170.0
+Step time:  0.1045064926147461
+time: 1170.0, running_time: 0.14470648765563965
+time: 1185.0
+Step time:  0.09404778480529785
+time: 1185.0, running_time: 0.12731337547302246
+time: 1200.0
+Step time:  0.0975642204284668
+time: 1200.0, running_time: 0.12982439994812012
+time: 1215.0
+Step time:  0.0968332290649414
+time: 1215.0, running_time: 0.1296842098236084
+time: 1230.0
+Step time:  0.09741759300231934
+time: 1230.0, running_time: 0.1305689811706543
+time: 1245.0
+Step time:  0.10429239273071289
+time: 1245.0, running_time: 0.13706731796264648
+time: 1260.0
+Step time:  0.09549927711486816
+time: 1260.0, running_time: 0.12827467918395996
+time: 1275.0
+Step time:  0.09171891212463379
+time: 1275.0, running_time: 0.12635493278503418
+time: 1290.0
+Step time:  0.08661699295043945
+time: 1290.0, running_time: 0.11914229393005371
+time: 1305.0
+Step time:  0.09549403190612793
+time: 1305.0, running_time: 0.1306452751159668
+time: 1320.0
+Step time:  0.10036993026733398
+time: 1320.0, running_time: 0.1347520351409912
+time: 1335.0
+Step time:  0.09521603584289551
+time: 1335.0, running_time: 0.12992382049560547
+time: 1350.0
+Step time:  0.08716273307800293
+time: 1350.0, running_time: 0.12042975425720215
+time: 1365.0
+Step time:  0.09566855430603027
+time: 1365.0, running_time: 0.12954473495483398
+time: 1380.0
+Step time:  0.09423065185546875
+time: 1380.0, running_time: 0.12731218338012695
+time: 1395.0
+Step time:  0.09542608261108398
+time: 1395.0, running_time: 0.1278517246246338
+time: 1410.0
+Step time:  0.10387444496154785
+time: 1410.0, running_time: 0.1396017074584961
+time: 1425.0
+Step time:  0.10868167877197266
+time: 1425.0, running_time: 0.14533400535583496
+time: 1440.0
+Step time:  0.08521509170532227
+time: 1440.0, running_time: 0.11944317817687988
+time: 1455.0
+Step time:  0.09276938438415527
+time: 1455.0, running_time: 0.13689470291137695
+time: 1470.0
+Step time:  0.09037470817565918
+time: 1470.0, running_time: 0.12376666069030762
+time: 1485.0
+Step time:  0.09172534942626953
+time: 1485.0, running_time: 0.1246347427368164
+time: 1500.0
+Step time:  0.1070408821105957
+time: 1500.0, running_time: 0.13974976539611816
+time: 1515.0
+Step time:  0.1073143482208252
+time: 1515.0, running_time: 0.14395856857299805
+time: 1530.0
+Step time:  0.10328149795532227
+time: 1530.0, running_time: 0.13904476165771484
+time: 1545.0
+Step time:  0.11096739768981934
+time: 1545.0, running_time: 0.14441704750061035
+time: 1560.0
+Step time:  0.10955619812011719
+time: 1560.0, running_time: 0.14296722412109375
+time: 1575.0
+Step time:  0.09408736228942871
+time: 1575.0, running_time: 0.12751364707946777
+time: 1590.0
+Step time:  0.11629939079284668
+time: 1590.0, running_time: 0.1613633632659912
+time: 1605.0
+Step time:  0.09360027313232422
+time: 1605.0, running_time: 0.1268010139465332
+time: 1620.0
+Step time:  0.10153055191040039
+time: 1620.0, running_time: 0.13432073593139648
+time: 1635.0
+Step time:  0.10763216018676758
+time: 1635.0, running_time: 0.14301013946533203
+time: 1650.0
+Step time:  0.10460805892944336
+time: 1650.0, running_time: 0.14105534553527832
+time: 1665.0
+Step time:  0.10647892951965332
+time: 1665.0, running_time: 0.1445159912109375
+time: 1680.0
+Step time:  0.1136474609375
+time: 1680.0, running_time: 0.1494276523590088
+time: 1695.0
+Step time:  0.11218810081481934
+time: 1695.0, running_time: 0.14664340019226074
+time: 1710.0
+Step time:  0.10906100273132324
+time: 1710.0, running_time: 0.14392900466918945
+time: 1725.0
+Step time:  0.10160160064697266
+time: 1725.0, running_time: 0.1360034942626953
+time: 1740.0
+Step time:  0.10991120338439941
+time: 1740.0, running_time: 0.14255261421203613
+time: 1755.0
+Step time:  0.11092066764831543
+time: 1755.0, running_time: 0.14805078506469727
+time: 1770.0
+Step time:  0.11814212799072266
+time: 1770.0, running_time: 0.15523338317871094
+time: 1785.0
+Step time:  0.10733389854431152
+time: 1785.0, running_time: 0.14354777336120605
+time: 1800.0
+Step time:  0.11036062240600586
+time: 1800.0, running_time: 0.1465129852294922
+time: 1815.0
+Step time:  0.11238574981689453
+time: 1815.0, running_time: 0.14927196502685547
+time: 1830.0
+Step time:  0.11481475830078125
+time: 1830.0, running_time: 0.1500687599182129
+time: 1845.0
+Step time:  0.11547732353210449
+time: 1845.0, running_time: 0.15237140655517578
+time: 1860.0
+Step time:  0.11563467979431152
+time: 1860.0, running_time: 0.14995384216308594
+time: 1875.0
+Step time:  0.11310172080993652
+time: 1875.0, running_time: 0.14891338348388672
+time: 1890.0
+Step time:  0.11218667030334473
+time: 1890.0, running_time: 0.14893507957458496
+time: 1905.0
+Step time:  0.11398053169250488
+time: 1905.0, running_time: 0.1465137004852295
+time: 1920.0
+Step time:  0.11268091201782227
+time: 1920.0, running_time: 0.14541983604431152
+time: 1935.0
+Step time:  0.11198830604553223
+time: 1935.0, running_time: 0.14489102363586426
+time: 1950.0
+Step time:  0.12064909934997559
+time: 1950.0, running_time: 0.15657949447631836
+time: 1965.0
+Step time:  0.1142721176147461
+time: 1965.0, running_time: 0.14714837074279785
+time: 1980.0
+Step time:  0.11153435707092285
+time: 1980.0, running_time: 0.14618492126464844
+time: 1995.0
+Step time:  0.11690139770507812
+time: 1995.0, running_time: 0.1523585319519043
+time: 2010.0
+Step time:  0.11440825462341309
+time: 2010.0, running_time: 0.1474008560180664
+time: 2025.0
+Step time:  0.12176203727722168
+time: 2025.0, running_time: 0.16016316413879395
+time: 2040.0
+Step time:  0.12470245361328125
+time: 2040.0, running_time: 0.16131281852722168
+time: 2055.0
+Step time:  0.11628603935241699
+time: 2055.0, running_time: 0.1496744155883789
+time: 2070.0
+Step time:  0.11773061752319336
+time: 2070.0, running_time: 0.15082192420959473
+time: 2085.0
+Step time:  0.10026383399963379
+time: 2085.0, running_time: 0.13363337516784668
+time: 2100.0
+Step time:  0.10558342933654785
+time: 2100.0, running_time: 0.13911843299865723
+time: 2115.0
+Step time:  0.844977617263794
+time: 2115.0, running_time: 0.8778414726257324
+time: 2130.0
+Step time:  0.10307741165161133
+time: 2130.0, running_time: 0.13655614852905273
+time: 2145.0
+Step time:  0.12369108200073242
+time: 2145.0, running_time: 0.15757989883422852
+time: 2160.0
+Step time:  0.11678791046142578
+time: 2160.0, running_time: 0.15028667449951172
+time: 2175.0
+Step time:  0.12387585639953613
+time: 2175.0, running_time: 0.15740561485290527
+time: 2190.0
+Step time:  0.12106204032897949
+time: 2190.0, running_time: 0.15655159950256348
+time: 2205.0
+Step time:  0.11920714378356934
+time: 2205.0, running_time: 0.15290069580078125
+time: 2220.0
+Step time:  0.125962495803833
+time: 2220.0, running_time: 0.1591489315032959
+time: 2235.0
+Step time:  0.11435508728027344
+time: 2235.0, running_time: 0.1576220989227295
+time: 2250.0
+Step time:  0.11335420608520508
+time: 2250.0, running_time: 0.14628863334655762
+time: 2265.0
+Step time:  0.10943937301635742
+time: 2265.0, running_time: 0.14208483695983887
+time: 2280.0
+Step time:  0.1092381477355957
+time: 2280.0, running_time: 0.14237046241760254
+time: 2295.0
+Step time:  0.11038374900817871
+time: 2295.0, running_time: 0.1430807113647461
+time: 2310.0
+Step time:  0.1132054328918457
+time: 2310.0, running_time: 0.14643406867980957
+time: 2325.0
+Step time:  0.11323142051696777
+time: 2325.0, running_time: 0.14679455757141113
+time: 2340.0
+Step time:  0.11585450172424316
+time: 2340.0, running_time: 0.14897418022155762
+time: 2355.0
+Step time:  0.12064433097839355
+time: 2355.0, running_time: 0.15406012535095215
+time: 2370.0
+Step time:  0.12460851669311523
+time: 2370.0, running_time: 0.15924453735351562
+time: 2385.0
+Step time:  0.13109660148620605
+time: 2385.0, running_time: 0.16753244400024414
+time: 2400.0
+Step time:  0.12325286865234375
+time: 2400.0, running_time: 0.16124701499938965
+time: 2415.0
+Step time:  0.11895608901977539
+time: 2415.0, running_time: 0.15250635147094727
+time: 2430.0
+Step time:  0.12203741073608398
+time: 2430.0, running_time: 0.1556704044342041
+time: 2445.0
+Step time:  0.12954139709472656
+time: 2445.0, running_time: 0.1632688045501709
+time: 2460.0
+Step time:  0.1316373348236084
+time: 2460.0, running_time: 0.16752862930297852
+time: 2475.0
+Step time:  0.12869834899902344
+time: 2475.0, running_time: 0.1679377555847168
+time: 2490.0
+Step time:  0.1274421215057373
+time: 2490.0, running_time: 0.16308879852294922
+time: 2505.0
+Step time:  0.12325596809387207
+time: 2505.0, running_time: 0.159743070602417
+time: 2520.0
+Step time:  0.12033462524414062
+time: 2520.0, running_time: 0.15493488311767578
+time: 2535.0
+Step time:  0.1255357265472412
+time: 2535.0, running_time: 0.16015863418579102
+time: 2550.0
+Step time:  0.13921475410461426
+time: 2550.0, running_time: 0.17438435554504395
+time: 2565.0
+Step time:  0.11271095275878906
+time: 2565.0, running_time: 0.14542746543884277
+time: 2580.0
+Step time:  0.13059258460998535
+time: 2580.0, running_time: 0.1631324291229248
+time: 2595.0
+Step time:  0.12708139419555664
+time: 2595.0, running_time: 0.16141653060913086
+time: 2610.0
+Step time:  0.12181210517883301
+time: 2610.0, running_time: 0.15532803535461426
+time: 2625.0
+Step time:  0.12383437156677246
+time: 2625.0, running_time: 0.15856385231018066
+time: 2640.0
+Step time:  0.1087334156036377
+time: 2640.0, running_time: 0.14309358596801758
+time: 2655.0
+Step time:  0.11723780632019043
+time: 2655.0, running_time: 0.1512620449066162
+time: 2670.0
+Step time:  0.11890053749084473
+time: 2670.0, running_time: 0.15243816375732422
+time: 2685.0
+Step time:  0.13528943061828613
+time: 2685.0, running_time: 0.17891192436218262
+time: 2700.0
+Step time:  0.12429237365722656
+time: 2700.0, running_time: 0.1579303741455078
+time: 2715.0
+Step time:  0.12027883529663086
+time: 2715.0, running_time: 0.1538381576538086
+time: 2730.0
+Step time:  0.11990141868591309
+time: 2730.0, running_time: 0.1533668041229248
+time: 2745.0
+Step time:  0.11749029159545898
+time: 2745.0, running_time: 0.15126371383666992
+time: 2760.0
+Step time:  0.12154769897460938
+time: 2760.0, running_time: 0.1553363800048828
+time: 2775.0
+Step time:  0.11580705642700195
+time: 2775.0, running_time: 0.14997601509094238
+time: 2790.0
+Step time:  0.11870598793029785
+time: 2790.0, running_time: 0.15214776992797852
+time: 2805.0
+Step time:  0.11259937286376953
+time: 2805.0, running_time: 0.14611005783081055
+time: 2820.0
+Step time:  0.11077642440795898
+time: 2820.0, running_time: 0.1445307731628418
+time: 2835.0
+Step time:  0.11955761909484863
+time: 2835.0, running_time: 0.15253376960754395
+time: 2850.0
+Step time:  0.11960005760192871
+time: 2850.0, running_time: 0.1537477970123291
+time: 2865.0
+Step time:  0.11695456504821777
+time: 2865.0, running_time: 0.15086603164672852
+time: 2880.0
+Step time:  0.11723208427429199
+time: 2880.0, running_time: 0.1508944034576416
+time: 2895.0
+Step time:  0.10831379890441895
+time: 2895.0, running_time: 0.14406609535217285
+time: 2910.0
+Step time:  0.12132716178894043
+time: 2910.0, running_time: 0.15612125396728516
+time: 2925.0
+Step time:  0.12403535842895508
+time: 2925.0, running_time: 0.16106367111206055
+time: 2940.0
+Step time:  0.15084218978881836
+time: 2940.0, running_time: 0.18497490882873535
+time: 2955.0
+Step time:  0.13450074195861816
+time: 2955.0, running_time: 0.1680314540863037
+time: 2970.0
+Step time:  0.1736125946044922
+time: 2970.0, running_time: 0.20704102516174316
+time: 2985.0
+Step time:  0.16637468338012695
+time: 2985.0, running_time: 0.2046511173248291
+time: 3000.0
+Step time:  0.15888142585754395
+time: 3000.0, running_time: 0.20296740531921387
+time: 3015.0
+Step time:  0.17088794708251953
+time: 3015.0, running_time: 0.21134209632873535
+time: 3030.0
+Step time:  0.1488513946533203
+time: 3030.0, running_time: 0.19272422790527344
+time: 3045.0
+Step time:  0.14594674110412598
+time: 3045.0, running_time: 0.18570923805236816
+time: 3060.0
+Step time:  0.14995455741882324
+time: 3060.0, running_time: 0.18946337699890137
+time: 3075.0
+Step time:  0.12135672569274902
+time: 3075.0, running_time: 0.1634976863861084
+time: 3090.0
+Step time:  0.1168832778930664
+time: 3090.0, running_time: 0.14968228340148926
+time: 3105.0
+Step time:  0.11045503616333008
+time: 3105.0, running_time: 0.14306163787841797
+time: 3120.0
+Step time:  0.1175076961517334
+time: 3120.0, running_time: 0.14970636367797852
+time: 3135.0
+Step time:  0.14587616920471191
+time: 3135.0, running_time: 0.17888092994689941
+time: 3150.0
+Step time:  0.13631200790405273
+time: 3150.0, running_time: 0.17047476768493652
+time: 3165.0
+Step time:  0.1216576099395752
+time: 3165.0, running_time: 0.1572265625
+time: 3180.0
+Step time:  0.12695789337158203
+time: 3180.0, running_time: 0.16054058074951172
+time: 3195.0
+Step time:  0.12363123893737793
+time: 3195.0, running_time: 0.15778875350952148
+time: 3210.0
+Step time:  0.12849903106689453
+time: 3210.0, running_time: 0.16370677947998047
+time: 3225.0
+Step time:  0.13306427001953125
+time: 3225.0, running_time: 0.16912126541137695
+time: 3240.0
+Step time:  0.133453369140625
+time: 3240.0, running_time: 0.16772842407226562
+time: 3255.0
+Step time:  0.1398181915283203
+time: 3255.0, running_time: 0.17852020263671875
+time: 3270.0
+Step time:  0.12993621826171875
+time: 3270.0, running_time: 0.1636204719543457
+time: 3285.0
+Step time:  0.1391129493713379
+time: 3285.0, running_time: 0.17332816123962402
+time: 3300.0
+Step time:  0.13242077827453613
+time: 3300.0, running_time: 0.16786837577819824
+time: 3315.0
+Step time:  0.13584327697753906
+time: 3315.0, running_time: 0.16959881782531738
+time: 3330.0
+Step time:  0.1282954216003418
+time: 3330.0, running_time: 0.16170144081115723
+time: 3345.0
+Step time:  0.13569426536560059
+time: 3345.0, running_time: 0.17014527320861816
+time: 3360.0
+Step time:  0.13458967208862305
+time: 3360.0, running_time: 0.1689455509185791
+time: 3375.0
+Step time:  0.1328575611114502
+time: 3375.0, running_time: 0.16638708114624023
+time: 3390.0
+Step time:  0.12669944763183594
+time: 3390.0, running_time: 0.16013264656066895
+time: 3405.0
+Step time:  0.16626310348510742
+time: 3405.0, running_time: 0.20132875442504883
+time: 3420.0
+Step time:  0.1455390453338623
+time: 3420.0, running_time: 0.17862987518310547
+time: 3435.0
+Step time:  0.1435074806213379
+time: 3435.0, running_time: 0.18951964378356934
+time: 3450.0
+Step time:  0.139373779296875
+time: 3450.0, running_time: 0.1738567352294922
+time: 3465.0
+Step time:  0.12775754928588867
+time: 3465.0, running_time: 0.16361427307128906
+time: 3480.0
+Step time:  0.1374523639678955
+time: 3480.0, running_time: 0.17332792282104492
+time: 3495.0
+Step time:  0.1283721923828125
+time: 3495.0, running_time: 0.16509485244750977
+time: 3510.0
+Step time:  0.1364145278930664
+time: 3510.0, running_time: 0.1697850227355957
+time: 3525.0
+Step time:  0.12256026268005371
+time: 3525.0, running_time: 0.15483617782592773
+time: 3540.0
+Step time:  0.1218574047088623
+time: 3540.0, running_time: 0.15407299995422363
+time: 3555.0
+Step time:  0.1296854019165039
+time: 3555.0, running_time: 0.1619129180908203
+time: 3570.0
+Step time:  0.12682342529296875
+time: 3570.0, running_time: 0.15926790237426758
+time: 3585.0
+Step time:  0.12241005897521973
+time: 3585.0, running_time: 0.15472006797790527
+start logging.......................
+before
+/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/site-packages/keras/src/engine/training.py:3000: UserWarning: You are saving your model as an HDF5 file via `model.save()`. This file format is considered legacy. We recommend using instead the native Keras format, e.g. `model.save('my_model.keras')`.
+  saving_api.save_model(
+Batch log for inter  0
+end
+before join
+end join
+============== cityflow process end ===============
+reset_env_time:  0.07228422164916992
+running_time:  35.3972327709198
+log_time:  1.9390535354614258
+generator_wrapper end
+==============  make samples =============
+generator_0
+Load data for system in  generator_0
+make reward for inter 0 in folder generator_0
+==============  update network =============
+Number of agents:  1
+succeed in loading model round_0_inter_0
+succeed in loading model round_0_inter_0
+Start load samples at 1768130104.5852504
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+load_sample for inter 0
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+===== load samples finished =====
+==== memory size after forget ====: 480
+==== memory samples number =====: 480
+update_network_for_agents 1
+update agent 0
+Epoch 1/100
+34/34 - 4s - loss: 0.1188 - val_loss: 0.1131 - 4s/epoch - 122ms/step
+Epoch 2/100
+34/34 - 0s - loss: 0.1049 - val_loss: 0.1135 - 437ms/epoch - 13ms/step
+Epoch 3/100
+34/34 - 0s - loss: 0.1000 - val_loss: 0.1160 - 397ms/epoch - 12ms/step
+Epoch 4/100
+34/34 - 0s - loss: 0.0967 - val_loss: 0.1153 - 389ms/epoch - 11ms/step
+Epoch 5/100
+34/34 - 0s - loss: 0.0946 - val_loss: 0.1174 - 394ms/epoch - 12ms/step
+Epoch 6/100
+34/34 - 0s - loss: 0.0909 - val_loss: 0.1139 - 381ms/epoch - 11ms/step
+Epoch 7/100
+34/34 - 0s - loss: 0.0879 - val_loss: 0.1162 - 380ms/epoch - 11ms/step
+Epoch 8/100
+34/34 - 0s - loss: 0.0882 - val_loss: 0.1197 - 377ms/epoch - 11ms/step
+Epoch 9/100
+34/34 - 0s - loss: 0.0850 - val_loss: 0.1215 - 333ms/epoch - 10ms/step
+Epoch 10/100
+34/34 - 0s - loss: 0.0785 - val_loss: 0.1201 - 329ms/epoch - 10ms/step
+Epoch 11/100
+34/34 - 0s - loss: 0.0747 - val_loss: 0.1249 - 330ms/epoch - 10ms/step
+updater_wrapper end
+==============  test evaluation =============
+Model: "model_6"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 12, 32)]             0         []                            
+                                                                                                  
+ state_encoder (Dense)       (None, 12, 64)               2112      ['feature[0][0]']             
+                                                                                                  
+ state_norm (LayerNormaliza  (None, 12, 64)               128       ['state_encoder[0][0]']       
+ tion)                                                                                            
+                                                                                                  
+ knowledge_embed (Dense)     (None, 12, 64)               4160      ['state_norm[0][0]']          
+                                                                                                  
+ tf.math.multiply_6 (TFOpLa  (None, 12, 64)               0         ['knowledge_embed[0][0]']     
+ mbda)                                                                                            
+                                                                                                  
+ tf.__operators__.add_30 (T  (None, 12, 64)               0         ['state_norm[0][0]',          
+ FOpLambda)                                                          'tf.math.multiply_6[0][0]']  
+                                                                                                  
+ reasoning_attention_0 (Mul  (None, 12, 64)               16640     ['tf.__operators__.add_30[0][0
+ tiHeadAttention)                                                   ]',                           
+                                                                     'tf.__operators__.add_30[0][0
+                                                                    ]']                           
+                                                                                                  
+ tf.__operators__.add_31 (T  (None, 12, 64)               0         ['tf.__operators__.add_30[0][0
+ FOpLambda)                                                         ]',                           
+                                                                     'reasoning_attention_0[0][0]'
+                                                                    ]                             
+                                                                                                  
+ reasoning_norm_0 (LayerNor  (None, 12, 64)               128       ['tf.__operators__.add_31[0][0
+ malization)                                                        ]']                           
+                                                                                                  
+ reasoning_ff1_0 (Dense)     (None, 12, 128)              8320      ['reasoning_norm_0[0][0]']    
+                                                                                                  
+ reasoning_ff2_0 (Dense)     (None, 12, 64)               8256      ['reasoning_ff1_0[0][0]']     
+                                                                                                  
+ tf.__operators__.add_32 (T  (None, 12, 64)               0         ['reasoning_norm_0[0][0]',    
+ FOpLambda)                                                          'reasoning_ff2_0[0][0]']     
+                                                                                                  
+ reasoning_ff_norm_0 (Layer  (None, 12, 64)               128       ['tf.__operators__.add_32[0][0
+ Normalization)                                                     ]']                           
+                                                                                                  
+ reasoning_attention_1 (Mul  (None, 12, 64)               16640     ['reasoning_ff_norm_0[0][0]', 
+ tiHeadAttention)                                                    'reasoning_ff_norm_0[0][0]'] 
+                                                                                                  
+ tf.__operators__.add_33 (T  (None, 12, 64)               0         ['reasoning_ff_norm_0[0][0]', 
+ FOpLambda)                                                          'reasoning_attention_1[0][0]'
+                                                                    ]                             
+                                                                                                  
+ reasoning_norm_1 (LayerNor  (None, 12, 64)               128       ['tf.__operators__.add_33[0][0
+ malization)                                                        ]']                           
+                                                                                                  
+ reasoning_ff1_1 (Dense)     (None, 12, 128)              8320      ['reasoning_norm_1[0][0]']    
+                                                                                                  
+ reasoning_ff2_1 (Dense)     (None, 12, 64)               8256      ['reasoning_ff1_1[0][0]']     
+                                                                                                  
+ tf.__operators__.add_34 (T  (None, 12, 64)               0         ['reasoning_norm_1[0][0]',    
+ FOpLambda)                                                          'reasoning_ff2_1[0][0]']     
+                                                                                                  
+ reasoning_ff_norm_1 (Layer  (None, 12, 64)               128       ['tf.__operators__.add_34[0][0
+ Normalization)                                                     ]']                           
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 12, 5, 12)]          0         []                            
+ er)                                                                                              
+                                                                                                  
+ repeat_vector3d_6 (RepeatV  (None, 12, 12, 64)           0         ['reasoning_ff_norm_1[0][0]'] 
+ ector3D)                                                                                         
+                                                                                                  
+ lambda_6 (Lambda)           (None, 12, 5, 64)            0         ['adjacency_matrix[0][0]',    
+                                                                     'repeat_vector3d_6[0][0]']   
+                                                                                                  
+ neighbor_context (Dense)    (None, 12, 5, 64)            4160      ['lambda_6[0][0]']            
+                                                                                                  
+ avg_neighbor (Lambda)       (None, 12, 64)               0         ['neighbor_context[0][0]']    
+                                                                                                  
+ concatenate_6 (Concatenate  (None, 12, 128)              0         ['reasoning_ff_norm_1[0][0]', 
+ )                                                                   'avg_neighbor[0][0]']        
+                                                                                                  
+ context_fusion (Dense)      (None, 12, 64)               8256      ['concatenate_6[0][0]']       
+                                                                                                  
+ decision_layer (Dense)      (None, 12, 32)               2080      ['context_fusion[0][0]']      
+                                                                                                  
+ action_layer (Dense)        (None, 12, 4)                132       ['decision_layer[0][0]']      
+                                                                                                  
+==================================================================================================
+Total params: 87972 (343.64 KB)
+Trainable params: 87972 (343.64 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Model: "model_7"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 12, 32)]             0         []                            
+                                                                                                  
+ state_encoder (Dense)       (None, 12, 64)               2112      ['feature[0][0]']             
+                                                                                                  
+ state_norm (LayerNormaliza  (None, 12, 64)               128       ['state_encoder[0][0]']       
+ tion)                                                                                            
+                                                                                                  
+ knowledge_embed (Dense)     (None, 12, 64)               4160      ['state_norm[0][0]']          
+                                                                                                  
+ tf.math.multiply_7 (TFOpLa  (None, 12, 64)               0         ['knowledge_embed[0][0]']     
+ mbda)                                                                                            
+                                                                                                  
+ tf.__operators__.add_35 (T  (None, 12, 64)               0         ['state_norm[0][0]',          
+ FOpLambda)                                                          'tf.math.multiply_7[0][0]']  
+                                                                                                  
+ reasoning_attention_0 (Mul  (None, 12, 64)               16640     ['tf.__operators__.add_35[0][0
+ tiHeadAttention)                                                   ]',                           
+                                                                     'tf.__operators__.add_35[0][0
+                                                                    ]']                           
+                                                                                                  
+ tf.__operators__.add_36 (T  (None, 12, 64)               0         ['tf.__operators__.add_35[0][0
+ FOpLambda)                                                         ]',                           
+                                                                     'reasoning_attention_0[0][0]'
+                                                                    ]                             
+                                                                                                  
+ reasoning_norm_0 (LayerNor  (None, 12, 64)               128       ['tf.__operators__.add_36[0][0
+ malization)                                                        ]']                           
+                                                                                                  
+ reasoning_ff1_0 (Dense)     (None, 12, 128)              8320      ['reasoning_norm_0[0][0]']    
+                                                                                                  
+ reasoning_ff2_0 (Dense)     (None, 12, 64)               8256      ['reasoning_ff1_0[0][0]']     
+                                                                                                  
+ tf.__operators__.add_37 (T  (None, 12, 64)               0         ['reasoning_norm_0[0][0]',    
+ FOpLambda)                                                          'reasoning_ff2_0[0][0]']     
+                                                                                                  
+ reasoning_ff_norm_0 (Layer  (None, 12, 64)               128       ['tf.__operators__.add_37[0][0
+ Normalization)                                                     ]']                           
+                                                                                                  
+ reasoning_attention_1 (Mul  (None, 12, 64)               16640     ['reasoning_ff_norm_0[0][0]', 
+ tiHeadAttention)                                                    'reasoning_ff_norm_0[0][0]'] 
+                                                                                                  
+ tf.__operators__.add_38 (T  (None, 12, 64)               0         ['reasoning_ff_norm_0[0][0]', 
+ FOpLambda)                                                          'reasoning_attention_1[0][0]'
+                                                                    ]                             
+                                                                                                  
+ reasoning_norm_1 (LayerNor  (None, 12, 64)               128       ['tf.__operators__.add_38[0][0
+ malization)                                                        ]']                           
+                                                                                                  
+ reasoning_ff1_1 (Dense)     (None, 12, 128)              8320      ['reasoning_norm_1[0][0]']    
+                                                                                                  
+ reasoning_ff2_1 (Dense)     (None, 12, 64)               8256      ['reasoning_ff1_1[0][0]']     
+                                                                                                  
+ tf.__operators__.add_39 (T  (None, 12, 64)               0         ['reasoning_norm_1[0][0]',    
+ FOpLambda)                                                          'reasoning_ff2_1[0][0]']     
+                                                                                                  
+ reasoning_ff_norm_1 (Layer  (None, 12, 64)               128       ['tf.__operators__.add_39[0][0
+ Normalization)                                                     ]']                           
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 12, 5, 12)]          0         []                            
+ er)                                                                                              
+                                                                                                  
+ repeat_vector3d_7 (RepeatV  (None, 12, 12, 64)           0         ['reasoning_ff_norm_1[0][0]'] 
+ ector3D)                                                                                         
+                                                                                                  
+ lambda_7 (Lambda)           (None, 12, 5, 64)            0         ['adjacency_matrix[0][0]',    
+                                                                     'repeat_vector3d_7[0][0]']   
+                                                                                                  
+ neighbor_context (Dense)    (None, 12, 5, 64)            4160      ['lambda_7[0][0]']            
+                                                                                                  
+ avg_neighbor (Lambda)       (None, 12, 64)               0         ['neighbor_context[0][0]']    
+                                                                                                  
+ concatenate_7 (Concatenate  (None, 12, 128)              0         ['reasoning_ff_norm_1[0][0]', 
+ )                                                                   'avg_neighbor[0][0]']        
+                                                                                                  
+ context_fusion (Dense)      (None, 12, 64)               8256      ['concatenate_7[0][0]']       
+                                                                                                  
+ decision_layer (Dense)      (None, 12, 32)               2080      ['context_fusion[0][0]']      
+                                                                                                  
+ action_layer (Dense)        (None, 12, 4)                132       ['decision_layer[0][0]']      
+                                                                                                  
+==================================================================================================
+Total params: 87972 (343.64 KB)
+Trainable params: 87972 (343.64 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________

@@ -1,0 +1,2629 @@
+nohup: ignoring input
+2026-01-11 19:13:20.612678: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-01-11 19:13:21.544070: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+2026-01-11 19:13:23.106222: I tensorflow/compiler/xla/stream_executor/cuda/cuda_gpu_executor.cc:995] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+2026-01-11 19:13:23.170766: W tensorflow/core/common_runtime/gpu/gpu_device.cc:1960] Cannot dlopen some GPU libraries. Please make sure the missing libraries mentioned above are installed properly if you would like to use GPU. Follow the guide at https://www.tensorflow.org/install/gpu for how to download and setup the required libraries for your platform.
+Skipping registering GPU devices...
+[INFO] Injected PromptGAT into DIC_AGENTS
+[INFO] Patched Generator.generate to support PromptGAT
+[INFO] Patched Updater.load_sample_for_agents to support PromptGAT
+============================================================
+[PromptGAT] Model: PromptGAT
+[PromptGAT] num_intersections: 12
+[PromptGAT] traffic_files: ['anon_3_4_jinan_real.json', 'anon_3_4_jinan_real_2000.json', 'anon_3_4_jinan_real_2500.json']
+============================================================
+round 0 starts
+==============  generator =============
+Model: "model"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 12, 32)]             0         []                            
+                                                                                                  
+ feature_encoder (Dense)     (None, 12, 64)               2112      ['feature[0][0]']             
+                                                                                                  
+ global_state (Lambda)       (None, 1, 64)                0         ['feature_encoder[0][0]']     
+                                                                                                  
+ broadcast_global (Lambda)   (None, 12, 64)               0         ['global_state[0][0]']        
+                                                                                                  
+ prompt_gen_1 (Dense)        (None, 12, 16)               1040      ['broadcast_global[0][0]']    
+                                                                                                  
+ prompt_gen_2 (Dense)        (None, 12, 16)               272       ['prompt_gen_1[0][0]']        
+                                                                                                  
+ prompt_expand (Dense)       (None, 12, 64)               1088      ['prompt_gen_2[0][0]']        
+                                                                                                  
+ prompt_condition (Add)      (None, 12, 64)               0         ['feature_encoder[0][0]',     
+                                                                     'prompt_expand[0][0]']       
+                                                                                                  
+ gat_key (Dense)             (None, 12, 64)               4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ gat_query (Dense)           (None, 12, 64)               4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ repeat_vector3d_1 (RepeatV  (None, 12, 12, 64)           0         ['gat_key[0][0]']             
+ ector3D)                                                                                         
+                                                                                                  
+ repeat_vector3d (RepeatVec  (None, 12, 12, 64)           0         ['gat_query[0][0]']           
+ tor3D)                                                                                           
+                                                                                                  
+ lambda (Lambda)             (None, 12, 12, 64)           0         ['repeat_vector3d_1[0][0]']   
+                                                                                                  
+ attention_scores (Lambda)   (None, 12, 12)               0         ['repeat_vector3d[0][0]',     
+                                                                     'lambda[0][0]']              
+                                                                                                  
+ gat_value (Dense)           (None, 12, 64)               4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ attention_weights (Lambda)  (None, 12, 12)               0         ['attention_scores[0][0]']    
+                                                                                                  
+ repeat_vector3d_2 (RepeatV  (None, 12, 12, 64)           0         ['gat_value[0][0]']           
+ ector3D)                                                                                         
+                                                                                                  
+ gat_aggregate (Lambda)      (None, 12, 64)               0         ['attention_weights[0][0]',   
+                                                                     'repeat_vector3d_2[0][0]']   
+                                                                                                  
+ tf.__operators__.add (TFOp  (None, 12, 64)               0         ['prompt_condition[0][0]',    
+ Lambda)                                                             'gat_aggregate[0][0]']       
+                                                                                                  
+ gat_norm (LayerNormalizati  (None, 12, 64)               128       ['tf.__operators__.add[0][0]']
+ on)                                                                                              
+                                                                                                  
+ action_hidden (Dense)       (None, 12, 32)               2080      ['gat_norm[0][0]']            
+                                                                                                  
+ action_base (Dense)         (None, 12, 4)                132       ['action_hidden[0][0]']       
+                                                                                                  
+ adjust_scale (Dense)        (None, 12, 4)                68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ multiply (Multiply)         (None, 12, 4)                0         ['action_base[0][0]',         
+                                                                     'adjust_scale[0][0]']        
+                                                                                                  
+ adjust_bias (Dense)         (None, 12, 4)                68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 12, 5, 12)]          0         []                            
+ er)                                                                                              
+                                                                                                  
+ grounded_action (Add)       (None, 12, 4)                0         ['multiply[0][0]',            
+                                                                     'adjust_bias[0][0]']         
+                                                                                                  
+==================================================================================================
+Total params: 19468 (76.05 KB)
+Trainable params: 19468 (76.05 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Model: "model_1"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 12, 32)]             0         []                            
+                                                                                                  
+ feature_encoder (Dense)     (None, 12, 64)               2112      ['feature[0][0]']             
+                                                                                                  
+ global_state (Lambda)       (None, 1, 64)                0         ['feature_encoder[0][0]']     
+                                                                                                  
+ broadcast_global (Lambda)   (None, 12, 64)               0         ['global_state[0][0]']        
+                                                                                                  
+ prompt_gen_1 (Dense)        (None, 12, 16)               1040      ['broadcast_global[0][0]']    
+                                                                                                  
+ prompt_gen_2 (Dense)        (None, 12, 16)               272       ['prompt_gen_1[0][0]']        
+                                                                                                  
+ prompt_expand (Dense)       (None, 12, 64)               1088      ['prompt_gen_2[0][0]']        
+                                                                                                  
+ prompt_condition (Add)      (None, 12, 64)               0         ['feature_encoder[0][0]',     
+                                                                     'prompt_expand[0][0]']       
+                                                                                                  
+ gat_key (Dense)             (None, 12, 64)               4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ gat_query (Dense)           (None, 12, 64)               4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ repeat_vector3d_4 (RepeatV  (None, 12, 12, 64)           0         ['gat_key[0][0]']             
+ ector3D)                                                                                         
+                                                                                                  
+ repeat_vector3d_3 (RepeatV  (None, 12, 12, 64)           0         ['gat_query[0][0]']           
+ ector3D)                                                                                         
+                                                                                                  
+ lambda_1 (Lambda)           (None, 12, 12, 64)           0         ['repeat_vector3d_4[0][0]']   
+                                                                                                  
+ attention_scores (Lambda)   (None, 12, 12)               0         ['repeat_vector3d_3[0][0]',   
+                                                                     'lambda_1[0][0]']            
+                                                                                                  
+ gat_value (Dense)           (None, 12, 64)               4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ attention_weights (Lambda)  (None, 12, 12)               0         ['attention_scores[0][0]']    
+                                                                                                  
+ repeat_vector3d_5 (RepeatV  (None, 12, 12, 64)           0         ['gat_value[0][0]']           
+ ector3D)                                                                                         
+                                                                                                  
+ gat_aggregate (Lambda)      (None, 12, 64)               0         ['attention_weights[0][0]',   
+                                                                     'repeat_vector3d_5[0][0]']   
+                                                                                                  
+ tf.__operators__.add_1 (TF  (None, 12, 64)               0         ['prompt_condition[0][0]',    
+ OpLambda)                                                           'gat_aggregate[0][0]']       
+                                                                                                  
+ gat_norm (LayerNormalizati  (None, 12, 64)               128       ['tf.__operators__.add_1[0][0]
+ on)                                                                ']                            
+                                                                                                  
+ action_hidden (Dense)       (None, 12, 32)               2080      ['gat_norm[0][0]']            
+                                                                                                  
+ action_base (Dense)         (None, 12, 4)                132       ['action_hidden[0][0]']       
+                                                                                                  
+ adjust_scale (Dense)        (None, 12, 4)                68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ multiply_1 (Multiply)       (None, 12, 4)                0         ['action_base[0][0]',         
+                                                                     'adjust_scale[0][0]']        
+                                                                                                  
+ adjust_bias (Dense)         (None, 12, 4)                68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 12, 5, 12)]          0         []                            
+ er)                                                                                              
+                                                                                                  
+ grounded_action (Add)       (None, 12, 4)                0         ['multiply_1[0][0]',          
+                                                                     'adjust_bias[0][0]']         
+                                                                                                  
+==================================================================================================
+Total params: 19468 (76.05 KB)
+Trainable params: 19468 (76.05 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Create intersection agent time:  0.7133975028991699
+make generator
+ ============= self.eng.reset() to be implemented ==========
+time: 0.0
+Step time:  0.054891347885131836
+time: 0.0, running_time: 0.1396031379699707
+time: 15.0
+Step time:  0.052381038665771484
+time: 15.0, running_time: 0.07618069648742676
+time: 30.0
+Step time:  0.05235719680786133
+time: 30.0, running_time: 0.07273411750793457
+time: 45.0
+Step time:  0.05034279823303223
+time: 45.0, running_time: 0.0712425708770752
+time: 60.0
+Step time:  0.07272195816040039
+time: 60.0, running_time: 0.09311485290527344
+time: 75.0
+Step time:  0.06130099296569824
+time: 75.0, running_time: 0.08235001564025879
+time: 90.0
+Step time:  0.06289553642272949
+time: 90.0, running_time: 0.0843515396118164
+time: 105.0
+Step time:  0.07633495330810547
+time: 105.0, running_time: 0.09715461730957031
+time: 120.0
+Step time:  0.0700066089630127
+time: 120.0, running_time: 0.09901762008666992
+time: 135.0
+Step time:  0.06514954566955566
+time: 135.0, running_time: 0.0860140323638916
+time: 150.0
+Step time:  0.0701606273651123
+time: 150.0, running_time: 0.09005618095397949
+time: 165.0
+Step time:  0.06161069869995117
+time: 165.0, running_time: 0.08147740364074707
+time: 180.0
+Step time:  0.0738673210144043
+time: 180.0, running_time: 0.09410262107849121
+time: 195.0
+Step time:  0.07760930061340332
+time: 195.0, running_time: 0.10307073593139648
+time: 210.0
+Step time:  0.07771849632263184
+time: 210.0, running_time: 0.10715675354003906
+time: 225.0
+Step time:  0.06979894638061523
+time: 225.0, running_time: 0.08984041213989258
+time: 240.0
+Step time:  0.09285116195678711
+time: 240.0, running_time: 0.11993122100830078
+time: 255.0
+Step time:  0.06389403343200684
+time: 255.0, running_time: 0.08350443840026855
+time: 270.0
+Step time:  0.07041621208190918
+time: 270.0, running_time: 0.09172558784484863
+time: 285.0
+Step time:  0.06791996955871582
+time: 285.0, running_time: 0.08829402923583984
+time: 300.0
+Step time:  0.27486085891723633
+time: 300.0, running_time: 0.29497838020324707
+time: 315.0
+Step time:  0.0801553726196289
+time: 315.0, running_time: 0.10053777694702148
+time: 330.0
+Step time:  0.08837080001831055
+time: 330.0, running_time: 0.1103827953338623
+time: 345.0
+Step time:  0.07671189308166504
+time: 345.0, running_time: 0.1009526252746582
+time: 360.0
+Step time:  0.08493518829345703
+time: 360.0, running_time: 0.11065411567687988
+time: 375.0
+Step time:  0.10685586929321289
+time: 375.0, running_time: 0.12881851196289062
+time: 390.0
+Step time:  0.09797883033752441
+time: 390.0, running_time: 0.12557387351989746
+time: 405.0
+Step time:  0.07814621925354004
+time: 405.0, running_time: 0.0985264778137207
+time: 420.0
+Step time:  0.08234429359436035
+time: 420.0, running_time: 0.10275816917419434
+time: 435.0
+Step time:  0.08800315856933594
+time: 435.0, running_time: 0.11644744873046875
+time: 450.0
+Step time:  0.07672238349914551
+time: 450.0, running_time: 0.0979917049407959
+time: 465.0
+Step time:  0.08653426170349121
+time: 465.0, running_time: 0.10879731178283691
+time: 480.0
+Step time:  0.1188666820526123
+time: 480.0, running_time: 0.14052867889404297
+time: 495.0
+Step time:  0.10567283630371094
+time: 495.0, running_time: 0.13428282737731934
+time: 510.0
+Step time:  0.10528135299682617
+time: 510.0, running_time: 0.12691283226013184
+time: 525.0
+Step time:  0.10236859321594238
+time: 525.0, running_time: 0.1247262954711914
+time: 540.0
+Step time:  0.10985922813415527
+time: 540.0, running_time: 0.13211870193481445
+time: 555.0
+Step time:  0.07039737701416016
+time: 555.0, running_time: 0.09114265441894531
+time: 570.0
+Step time:  0.0688321590423584
+time: 570.0, running_time: 0.08945584297180176
+time: 585.0
+Step time:  0.08365011215209961
+time: 585.0, running_time: 0.10527706146240234
+time: 600.0
+Step time:  0.08742308616638184
+time: 600.0, running_time: 0.10768795013427734
+time: 615.0
+Step time:  0.09196066856384277
+time: 615.0, running_time: 0.11287379264831543
+time: 630.0
+Step time:  0.12519216537475586
+time: 630.0, running_time: 0.14557456970214844
+time: 645.0
+Step time:  0.1282668113708496
+time: 645.0, running_time: 0.1558701992034912
+time: 660.0
+Step time:  0.1025552749633789
+time: 660.0, running_time: 0.12871861457824707
+time: 675.0
+Step time:  0.09379124641418457
+time: 675.0, running_time: 0.11548662185668945
+time: 690.0
+Step time:  0.1029200553894043
+time: 690.0, running_time: 0.12401914596557617
+time: 705.0
+Step time:  0.11666011810302734
+time: 705.0, running_time: 0.13898658752441406
+time: 720.0
+Step time:  0.11366391181945801
+time: 720.0, running_time: 0.13370609283447266
+time: 735.0
+Step time:  0.10887789726257324
+time: 735.0, running_time: 0.13076496124267578
+time: 750.0
+Step time:  0.10201263427734375
+time: 750.0, running_time: 0.1275019645690918
+time: 765.0
+Step time:  0.11300826072692871
+time: 765.0, running_time: 0.13297176361083984
+time: 780.0
+Step time:  0.11558413505554199
+time: 780.0, running_time: 0.14493870735168457
+time: 795.0
+Step time:  0.11620330810546875
+time: 795.0, running_time: 0.1385045051574707
+time: 810.0
+Step time:  0.1398918628692627
+time: 810.0, running_time: 0.169694185256958
+time: 825.0
+Step time:  0.10678219795227051
+time: 825.0, running_time: 0.13736557960510254
+time: 840.0
+Step time:  0.0946357250213623
+time: 840.0, running_time: 0.11473250389099121
+time: 855.0
+Step time:  0.08197331428527832
+time: 855.0, running_time: 0.10295534133911133
+time: 870.0
+Step time:  0.10952281951904297
+time: 870.0, running_time: 0.13180088996887207
+time: 885.0
+Step time:  0.11185646057128906
+time: 885.0, running_time: 0.13213133811950684
+time: 900.0
+Step time:  0.10757899284362793
+time: 900.0, running_time: 0.12778973579406738
+time: 915.0
+Step time:  0.39539361000061035
+time: 915.0, running_time: 0.4158508777618408
+time: 930.0
+Step time:  0.1061406135559082
+time: 930.0, running_time: 0.12677621841430664
+time: 945.0
+Step time:  0.1097877025604248
+time: 945.0, running_time: 0.13158631324768066
+time: 960.0
+Step time:  0.1070854663848877
+time: 960.0, running_time: 0.1356210708618164
+time: 975.0
+Step time:  0.10782408714294434
+time: 975.0, running_time: 0.12845325469970703
+time: 990.0
+Step time:  0.11420416831970215
+time: 990.0, running_time: 0.1361677646636963
+time: 1005.0
+Step time:  0.11449599266052246
+time: 1005.0, running_time: 0.1365199089050293
+time: 1020.0
+Step time:  0.1410667896270752
+time: 1020.0, running_time: 0.1698005199432373
+time: 1035.0
+Step time:  0.10787391662597656
+time: 1035.0, running_time: 0.13338518142700195
+time: 1050.0
+Step time:  0.11603569984436035
+time: 1050.0, running_time: 0.13949060440063477
+time: 1065.0
+Step time:  0.12789463996887207
+time: 1065.0, running_time: 0.1504206657409668
+time: 1080.0
+Step time:  0.1151132583618164
+time: 1080.0, running_time: 0.13659262657165527
+time: 1095.0
+Step time:  0.1456596851348877
+time: 1095.0, running_time: 0.16567206382751465
+time: 1110.0
+Step time:  0.13155269622802734
+time: 1110.0, running_time: 0.15905070304870605
+time: 1125.0
+Step time:  0.10048556327819824
+time: 1125.0, running_time: 0.12050867080688477
+time: 1140.0
+Step time:  0.11245560646057129
+time: 1140.0, running_time: 0.13251328468322754
+time: 1155.0
+Step time:  0.10939788818359375
+time: 1155.0, running_time: 0.13031268119812012
+time: 1170.0
+Step time:  0.11629605293273926
+time: 1170.0, running_time: 0.13847732543945312
+time: 1185.0
+Step time:  0.10315227508544922
+time: 1185.0, running_time: 0.12568378448486328
+time: 1200.0
+Step time:  0.14192461967468262
+time: 1200.0, running_time: 0.16528630256652832
+time: 1215.0
+Step time:  0.11929988861083984
+time: 1215.0, running_time: 0.14110016822814941
+time: 1230.0
+Step time:  0.10021162033081055
+time: 1230.0, running_time: 0.1202080249786377
+time: 1245.0
+Step time:  0.11281466484069824
+time: 1245.0, running_time: 0.1326143741607666
+time: 1260.0
+Step time:  0.09647655487060547
+time: 1260.0, running_time: 0.11700177192687988
+time: 1275.0
+Step time:  0.14526867866516113
+time: 1275.0, running_time: 0.17308282852172852
+time: 1290.0
+Step time:  0.1216745376586914
+time: 1290.0, running_time: 0.142974853515625
+time: 1305.0
+Step time:  0.12301182746887207
+time: 1305.0, running_time: 0.14324378967285156
+time: 1320.0
+Step time:  0.10206007957458496
+time: 1320.0, running_time: 0.1285698413848877
+time: 1335.0
+Step time:  0.13561582565307617
+time: 1335.0, running_time: 0.1559443473815918
+time: 1350.0
+Step time:  0.11270451545715332
+time: 1350.0, running_time: 0.1410837173461914
+time: 1365.0
+Step time:  0.1014246940612793
+time: 1365.0, running_time: 0.12284255027770996
+time: 1380.0
+Step time:  0.11314797401428223
+time: 1380.0, running_time: 0.13339924812316895
+time: 1395.0
+Step time:  0.13868451118469238
+time: 1395.0, running_time: 0.15883088111877441
+time: 1410.0
+Step time:  0.11452627182006836
+time: 1410.0, running_time: 0.1418459415435791
+time: 1425.0
+Step time:  0.11842632293701172
+time: 1425.0, running_time: 0.13967180252075195
+time: 1440.0
+Step time:  0.10371255874633789
+time: 1440.0, running_time: 0.12375092506408691
+time: 1455.0
+Step time:  0.11610102653503418
+time: 1455.0, running_time: 0.13745546340942383
+time: 1470.0
+Step time:  0.11307740211486816
+time: 1470.0, running_time: 0.1386094093322754
+time: 1485.0
+Step time:  0.13865113258361816
+time: 1485.0, running_time: 0.15947413444519043
+time: 1500.0
+Step time:  0.10658955574035645
+time: 1500.0, running_time: 0.1268634796142578
+time: 1515.0
+Step time:  0.11542797088623047
+time: 1515.0, running_time: 0.1432662010192871
+time: 1530.0
+Step time:  0.12238860130310059
+time: 1530.0, running_time: 0.14337396621704102
+time: 1545.0
+Step time:  0.11442327499389648
+time: 1545.0, running_time: 0.13622713088989258
+time: 1560.0
+Step time:  0.11728477478027344
+time: 1560.0, running_time: 0.13845276832580566
+time: 1575.0
+Step time:  0.1205587387084961
+time: 1575.0, running_time: 0.14284729957580566
+time: 1590.0
+Step time:  0.12380552291870117
+time: 1590.0, running_time: 0.14623570442199707
+time: 1605.0
+Step time:  0.12220978736877441
+time: 1605.0, running_time: 0.1497175693511963
+time: 1620.0
+Step time:  0.10722923278808594
+time: 1620.0, running_time: 0.12783551216125488
+time: 1635.0
+Step time:  0.10919404029846191
+time: 1635.0, running_time: 0.13152623176574707
+time: 1650.0
+Step time:  0.10662317276000977
+time: 1650.0, running_time: 0.12689971923828125
+time: 1665.0
+Step time:  0.4676513671875
+time: 1665.0, running_time: 0.4885995388031006
+time: 1680.0
+Step time:  0.11676478385925293
+time: 1680.0, running_time: 0.13704133033752441
+time: 1695.0
+Step time:  0.14139175415039062
+time: 1695.0, running_time: 0.16914916038513184
+time: 1710.0
+Step time:  0.11804938316345215
+time: 1710.0, running_time: 0.14402318000793457
+time: 1725.0
+Step time:  0.11006784439086914
+time: 1725.0, running_time: 0.1331636905670166
+time: 1740.0
+Step time:  0.12296605110168457
+time: 1740.0, running_time: 0.14504027366638184
+time: 1755.0
+Step time:  0.12529325485229492
+time: 1755.0, running_time: 0.14781785011291504
+time: 1770.0
+Step time:  0.1228632926940918
+time: 1770.0, running_time: 0.14507699012756348
+time: 1785.0
+Step time:  0.12345552444458008
+time: 1785.0, running_time: 0.1455976963043213
+time: 1800.0
+Step time:  0.11089897155761719
+time: 1800.0, running_time: 0.13218951225280762
+time: 1815.0
+Step time:  0.13848352432250977
+time: 1815.0, running_time: 0.16025328636169434
+time: 1830.0
+Step time:  0.12681961059570312
+time: 1830.0, running_time: 0.15565013885498047
+time: 1845.0
+Step time:  0.16396689414978027
+time: 1845.0, running_time: 0.1914234161376953
+time: 1860.0
+Step time:  0.1611461639404297
+time: 1860.0, running_time: 0.1882326602935791
+time: 1875.0
+Step time:  0.1199636459350586
+time: 1875.0, running_time: 0.14171099662780762
+time: 1890.0
+Step time:  0.12247657775878906
+time: 1890.0, running_time: 0.14271163940429688
+time: 1905.0
+Step time:  0.13522815704345703
+time: 1905.0, running_time: 0.15575432777404785
+time: 1920.0
+Step time:  0.1247093677520752
+time: 1920.0, running_time: 0.14494633674621582
+time: 1935.0
+Step time:  0.1267852783203125
+time: 1935.0, running_time: 0.14983081817626953
+time: 1950.0
+Step time:  0.13735437393188477
+time: 1950.0, running_time: 0.16353917121887207
+time: 1965.0
+Step time:  0.12862038612365723
+time: 1965.0, running_time: 0.15249872207641602
+time: 1980.0
+Step time:  0.13563990592956543
+time: 1980.0, running_time: 0.15805578231811523
+time: 1995.0
+Step time:  0.13649415969848633
+time: 1995.0, running_time: 0.16421175003051758
+time: 2010.0
+Step time:  0.13911104202270508
+time: 2010.0, running_time: 0.16227984428405762
+time: 2025.0
+Step time:  0.14326977729797363
+time: 2025.0, running_time: 0.172013521194458
+time: 2040.0
+Step time:  0.15282368659973145
+time: 2040.0, running_time: 0.18081378936767578
+time: 2055.0
+Step time:  0.12212228775024414
+time: 2055.0, running_time: 0.1428685188293457
+time: 2070.0
+Step time:  0.1536095142364502
+time: 2070.0, running_time: 0.17586255073547363
+time: 2085.0
+Step time:  0.15297770500183105
+time: 2085.0, running_time: 0.1806495189666748
+time: 2100.0
+Step time:  0.15542221069335938
+time: 2100.0, running_time: 0.17756271362304688
+time: 2115.0
+Step time:  0.13868069648742676
+time: 2115.0, running_time: 0.16291522979736328
+time: 2130.0
+Step time:  0.1285114288330078
+time: 2130.0, running_time: 0.1507434844970703
+time: 2145.0
+Step time:  0.12213730812072754
+time: 2145.0, running_time: 0.14223647117614746
+time: 2160.0
+Step time:  0.14220690727233887
+time: 2160.0, running_time: 0.17077136039733887
+time: 2175.0
+Step time:  0.15159344673156738
+time: 2175.0, running_time: 0.17294740676879883
+time: 2190.0
+Step time:  0.1255502700805664
+time: 2190.0, running_time: 0.14566731452941895
+time: 2205.0
+Step time:  0.15316271781921387
+time: 2205.0, running_time: 0.17522358894348145
+time: 2220.0
+Step time:  0.14457988739013672
+time: 2220.0, running_time: 0.17275428771972656
+time: 2235.0
+Step time:  0.1459360122680664
+time: 2235.0, running_time: 0.16874170303344727
+time: 2250.0
+Step time:  0.14475536346435547
+time: 2250.0, running_time: 0.16656231880187988
+time: 2265.0
+Step time:  0.14957571029663086
+time: 2265.0, running_time: 0.1713569164276123
+time: 2280.0
+Step time:  0.1816859245300293
+time: 2280.0, running_time: 0.20858120918273926
+time: 2295.0
+Step time:  0.16002392768859863
+time: 2295.0, running_time: 0.18707537651062012
+time: 2310.0
+Step time:  0.16474318504333496
+time: 2310.0, running_time: 0.19242453575134277
+time: 2325.0
+Step time:  0.16288352012634277
+time: 2325.0, running_time: 0.19185853004455566
+time: 2340.0
+Step time:  0.1503911018371582
+time: 2340.0, running_time: 0.17083382606506348
+time: 2355.0
+Step time:  0.1485445499420166
+time: 2355.0, running_time: 0.17180109024047852
+time: 2370.0
+Step time:  0.1474475860595703
+time: 2370.0, running_time: 0.17041635513305664
+time: 2385.0
+Step time:  0.16648626327514648
+time: 2385.0, running_time: 0.19022393226623535
+time: 2400.0
+Step time:  0.14954113960266113
+time: 2400.0, running_time: 0.172135591506958
+time: 2415.0
+Step time:  0.14646673202514648
+time: 2415.0, running_time: 0.16890764236450195
+time: 2430.0
+Step time:  0.15222859382629395
+time: 2430.0, running_time: 0.17524003982543945
+time: 2445.0
+Step time:  0.15286779403686523
+time: 2445.0, running_time: 0.17421245574951172
+time: 2460.0
+Step time:  0.15239715576171875
+time: 2460.0, running_time: 0.17307353019714355
+time: 2475.0
+Step time:  0.1686999797821045
+time: 2475.0, running_time: 0.1981525421142578
+time: 2490.0
+Step time:  0.14648699760437012
+time: 2490.0, running_time: 0.16708612442016602
+time: 2505.0
+Step time:  0.14955854415893555
+time: 2505.0, running_time: 0.17047548294067383
+time: 2520.0
+Step time:  0.13691020011901855
+time: 2520.0, running_time: 0.1583411693572998
+time: 2535.0
+Step time:  0.14001917839050293
+time: 2535.0, running_time: 0.16132831573486328
+time: 2550.0
+Step time:  0.14060378074645996
+time: 2550.0, running_time: 0.16184616088867188
+time: 2565.0
+Step time:  0.16797137260437012
+time: 2565.0, running_time: 0.19094061851501465
+time: 2580.0
+Step time:  0.1402418613433838
+time: 2580.0, running_time: 0.16307568550109863
+time: 2595.0
+Step time:  0.1827080249786377
+time: 2595.0, running_time: 0.2080974578857422
+time: 2610.0
+Step time:  0.6292152404785156
+time: 2610.0, running_time: 0.6519043445587158
+time: 2625.0
+Step time:  0.1561272144317627
+time: 2625.0, running_time: 0.1776411533355713
+time: 2640.0
+Step time:  0.1710491180419922
+time: 2640.0, running_time: 0.1941547393798828
+time: 2655.0
+Step time:  0.1925959587097168
+time: 2655.0, running_time: 0.2137155532836914
+time: 2670.0
+Step time:  0.15823626518249512
+time: 2670.0, running_time: 0.18621063232421875
+time: 2685.0
+Step time:  0.16659832000732422
+time: 2685.0, running_time: 0.18686747550964355
+time: 2700.0
+Step time:  0.1475822925567627
+time: 2700.0, running_time: 0.16777491569519043
+time: 2715.0
+Step time:  0.15040993690490723
+time: 2715.0, running_time: 0.17113757133483887
+time: 2730.0
+Step time:  0.16273880004882812
+time: 2730.0, running_time: 0.18390870094299316
+time: 2745.0
+Step time:  0.16388273239135742
+time: 2745.0, running_time: 0.1870431900024414
+time: 2760.0
+Step time:  0.1521294116973877
+time: 2760.0, running_time: 0.17264103889465332
+time: 2775.0
+Step time:  0.1646585464477539
+time: 2775.0, running_time: 0.18618202209472656
+time: 2790.0
+Step time:  0.1624009609222412
+time: 2790.0, running_time: 0.18311190605163574
+time: 2805.0
+Step time:  0.17678523063659668
+time: 2805.0, running_time: 0.19944024085998535
+time: 2820.0
+Step time:  0.15829205513000488
+time: 2820.0, running_time: 0.17859339714050293
+time: 2835.0
+Step time:  0.16361713409423828
+time: 2835.0, running_time: 0.1865692138671875
+time: 2850.0
+Step time:  0.1525404453277588
+time: 2850.0, running_time: 0.17437171936035156
+time: 2865.0
+Step time:  0.1440284252166748
+time: 2865.0, running_time: 0.16439104080200195
+time: 2880.0
+Step time:  0.15067100524902344
+time: 2880.0, running_time: 0.17149114608764648
+time: 2895.0
+Step time:  0.18453431129455566
+time: 2895.0, running_time: 0.20505094528198242
+time: 2910.0
+Step time:  0.17115545272827148
+time: 2910.0, running_time: 0.19150042533874512
+time: 2925.0
+Step time:  0.174088716506958
+time: 2925.0, running_time: 0.1942148208618164
+time: 2940.0
+Step time:  0.14934992790222168
+time: 2940.0, running_time: 0.16971898078918457
+time: 2955.0
+Step time:  0.20108747482299805
+time: 2955.0, running_time: 0.22304034233093262
+time: 2970.0
+Step time:  0.14507460594177246
+time: 2970.0, running_time: 0.16708588600158691
+time: 2985.0
+Step time:  0.14391160011291504
+time: 2985.0, running_time: 0.16403865814208984
+time: 3000.0
+Step time:  0.14803504943847656
+time: 3000.0, running_time: 0.16852951049804688
+time: 3015.0
+Step time:  0.13989543914794922
+time: 3015.0, running_time: 0.16010785102844238
+time: 3030.0
+Step time:  0.14833688735961914
+time: 3030.0, running_time: 0.16812348365783691
+time: 3045.0
+Step time:  0.14930176734924316
+time: 3045.0, running_time: 0.1766495704650879
+time: 3060.0
+Step time:  0.13994503021240234
+time: 3060.0, running_time: 0.16013669967651367
+time: 3075.0
+Step time:  0.16147661209106445
+time: 3075.0, running_time: 0.1829993724822998
+time: 3090.0
+Step time:  0.14648818969726562
+time: 3090.0, running_time: 0.17016077041625977
+time: 3105.0
+Step time:  0.15439057350158691
+time: 3105.0, running_time: 0.1761476993560791
+time: 3120.0
+Step time:  0.15535497665405273
+time: 3120.0, running_time: 0.1771228313446045
+time: 3135.0
+Step time:  0.1608583927154541
+time: 3135.0, running_time: 0.1820974349975586
+time: 3150.0
+Step time:  0.15404987335205078
+time: 3150.0, running_time: 0.17537617683410645
+time: 3165.0
+Step time:  0.15876007080078125
+time: 3165.0, running_time: 0.17876601219177246
+time: 3180.0
+Step time:  0.16696691513061523
+time: 3180.0, running_time: 0.18882369995117188
+time: 3195.0
+Step time:  0.16103100776672363
+time: 3195.0, running_time: 0.18381619453430176
+time: 3210.0
+Step time:  0.18251347541809082
+time: 3210.0, running_time: 0.20589971542358398
+time: 3225.0
+Step time:  0.17068767547607422
+time: 3225.0, running_time: 0.1925365924835205
+time: 3240.0
+Step time:  0.1628572940826416
+time: 3240.0, running_time: 0.1859147548675537
+time: 3255.0
+Step time:  0.15763401985168457
+time: 3255.0, running_time: 0.17803144454956055
+time: 3270.0
+Step time:  0.19292211532592773
+time: 3270.0, running_time: 0.21359872817993164
+time: 3285.0
+Step time:  0.1683788299560547
+time: 3285.0, running_time: 0.1967785358428955
+time: 3300.0
+Step time:  0.16314196586608887
+time: 3300.0, running_time: 0.18307185173034668
+time: 3315.0
+Step time:  0.14337754249572754
+time: 3315.0, running_time: 0.16404008865356445
+time: 3330.0
+Step time:  0.18280673027038574
+time: 3330.0, running_time: 0.2035541534423828
+time: 3345.0
+Step time:  0.18735957145690918
+time: 3345.0, running_time: 0.21031808853149414
+time: 3360.0
+Step time:  0.17999815940856934
+time: 3360.0, running_time: 0.20309710502624512
+time: 3375.0
+Step time:  0.16015291213989258
+time: 3375.0, running_time: 0.18889355659484863
+time: 3390.0
+Step time:  0.14949321746826172
+time: 3390.0, running_time: 0.1696455478668213
+time: 3405.0
+Step time:  0.18441247940063477
+time: 3405.0, running_time: 0.20483708381652832
+time: 3420.0
+Step time:  0.1440105438232422
+time: 3420.0, running_time: 0.16578912734985352
+time: 3435.0
+Step time:  0.14513468742370605
+time: 3435.0, running_time: 0.16543340682983398
+time: 3450.0
+Step time:  0.26053333282470703
+time: 3450.0, running_time: 0.28098368644714355
+time: 3465.0
+Step time:  0.18448400497436523
+time: 3465.0, running_time: 0.2156679630279541
+time: 3480.0
+Step time:  0.1610274314880371
+time: 3480.0, running_time: 0.18142366409301758
+time: 3495.0
+Step time:  0.15966081619262695
+time: 3495.0, running_time: 0.18021726608276367
+time: 3510.0
+Step time:  0.16632890701293945
+time: 3510.0, running_time: 0.1864173412322998
+time: 3525.0
+Step time:  0.17209982872009277
+time: 3525.0, running_time: 0.19246602058410645
+time: 3540.0
+Step time:  0.19334149360656738
+time: 3540.0, running_time: 0.2142949104309082
+time: 3555.0
+Step time:  0.19114375114440918
+time: 3555.0, running_time: 0.21337008476257324
+time: 3570.0
+Step time:  0.1698763370513916
+time: 3570.0, running_time: 0.1902766227722168
+time: 3585.0
+Step time:  0.1668860912322998
+time: 3585.0, running_time: 0.18670988082885742
+start logging.......................
+before
+Batch log for inter  0
+end
+before join
+end join
+============== cityflow process end ===============
+reset_env_time:  0.07738447189331055
+running_time:  37.83956503868103
+log_time:  1.977691650390625
+generator_wrapper end
+==============  make samples =============
+generator_0
+Load data for system in  generator_0
+make reward for inter 0 in folder generator_0
+==============  update network =============
+Number of agents:  1
+Model: "model_2"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 12, 32)]             0         []                            
+                                                                                                  
+ feature_encoder (Dense)     (None, 12, 64)               2112      ['feature[0][0]']             
+                                                                                                  
+ global_state (Lambda)       (None, 1, 64)                0         ['feature_encoder[0][0]']     
+                                                                                                  
+ broadcast_global (Lambda)   (None, 12, 64)               0         ['global_state[0][0]']        
+                                                                                                  
+ prompt_gen_1 (Dense)        (None, 12, 16)               1040      ['broadcast_global[0][0]']    
+                                                                                                  
+ prompt_gen_2 (Dense)        (None, 12, 16)               272       ['prompt_gen_1[0][0]']        
+                                                                                                  
+ prompt_expand (Dense)       (None, 12, 64)               1088      ['prompt_gen_2[0][0]']        
+                                                                                                  
+ prompt_condition (Add)      (None, 12, 64)               0         ['feature_encoder[0][0]',     
+                                                                     'prompt_expand[0][0]']       
+                                                                                                  
+ gat_key (Dense)             (None, 12, 64)               4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ gat_query (Dense)           (None, 12, 64)               4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ repeat_vector3d_7 (RepeatV  (None, 12, 12, 64)           0         ['gat_key[0][0]']             
+ ector3D)                                                                                         
+                                                                                                  
+ repeat_vector3d_6 (RepeatV  (None, 12, 12, 64)           0         ['gat_query[0][0]']           
+ ector3D)                                                                                         
+                                                                                                  
+ lambda_2 (Lambda)           (None, 12, 12, 64)           0         ['repeat_vector3d_7[0][0]']   
+                                                                                                  
+ attention_scores (Lambda)   (None, 12, 12)               0         ['repeat_vector3d_6[0][0]',   
+                                                                     'lambda_2[0][0]']            
+                                                                                                  
+ gat_value (Dense)           (None, 12, 64)               4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ attention_weights (Lambda)  (None, 12, 12)               0         ['attention_scores[0][0]']    
+                                                                                                  
+ repeat_vector3d_8 (RepeatV  (None, 12, 12, 64)           0         ['gat_value[0][0]']           
+ ector3D)                                                                                         
+                                                                                                  
+ gat_aggregate (Lambda)      (None, 12, 64)               0         ['attention_weights[0][0]',   
+                                                                     'repeat_vector3d_8[0][0]']   
+                                                                                                  
+ tf.__operators__.add_2 (TF  (None, 12, 64)               0         ['prompt_condition[0][0]',    
+ OpLambda)                                                           'gat_aggregate[0][0]']       
+                                                                                                  
+ gat_norm (LayerNormalizati  (None, 12, 64)               128       ['tf.__operators__.add_2[0][0]
+ on)                                                                ']                            
+                                                                                                  
+ action_hidden (Dense)       (None, 12, 32)               2080      ['gat_norm[0][0]']            
+                                                                                                  
+ action_base (Dense)         (None, 12, 4)                132       ['action_hidden[0][0]']       
+                                                                                                  
+ adjust_scale (Dense)        (None, 12, 4)                68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ multiply_2 (Multiply)       (None, 12, 4)                0         ['action_base[0][0]',         
+                                                                     'adjust_scale[0][0]']        
+                                                                                                  
+ adjust_bias (Dense)         (None, 12, 4)                68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 12, 5, 12)]          0         []                            
+ er)                                                                                              
+                                                                                                  
+ grounded_action (Add)       (None, 12, 4)                0         ['multiply_2[0][0]',          
+                                                                     'adjust_bias[0][0]']         
+                                                                                                  
+==================================================================================================
+Total params: 19468 (76.05 KB)
+Trainable params: 19468 (76.05 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Model: "model_3"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ feature (InputLayer)        [(None, 12, 32)]             0         []                            
+                                                                                                  
+ feature_encoder (Dense)     (None, 12, 64)               2112      ['feature[0][0]']             
+                                                                                                  
+ global_state (Lambda)       (None, 1, 64)                0         ['feature_encoder[0][0]']     
+                                                                                                  
+ broadcast_global (Lambda)   (None, 12, 64)               0         ['global_state[0][0]']        
+                                                                                                  
+ prompt_gen_1 (Dense)        (None, 12, 16)               1040      ['broadcast_global[0][0]']    
+                                                                                                  
+ prompt_gen_2 (Dense)        (None, 12, 16)               272       ['prompt_gen_1[0][0]']        
+                                                                                                  
+ prompt_expand (Dense)       (None, 12, 64)               1088      ['prompt_gen_2[0][0]']        
+                                                                                                  
+ prompt_condition (Add)      (None, 12, 64)               0         ['feature_encoder[0][0]',     
+                                                                     'prompt_expand[0][0]']       
+                                                                                                  
+ gat_key (Dense)             (None, 12, 64)               4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ gat_query (Dense)           (None, 12, 64)               4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ repeat_vector3d_10 (Repeat  (None, 12, 12, 64)           0         ['gat_key[0][0]']             
+ Vector3D)                                                                                        
+                                                                                                  
+ repeat_vector3d_9 (RepeatV  (None, 12, 12, 64)           0         ['gat_query[0][0]']           
+ ector3D)                                                                                         
+                                                                                                  
+ lambda_3 (Lambda)           (None, 12, 12, 64)           0         ['repeat_vector3d_10[0][0]']  
+                                                                                                  
+ attention_scores (Lambda)   (None, 12, 12)               0         ['repeat_vector3d_9[0][0]',   
+                                                                     'lambda_3[0][0]']            
+                                                                                                  
+ gat_value (Dense)           (None, 12, 64)               4160      ['prompt_condition[0][0]']    
+                                                                                                  
+ attention_weights (Lambda)  (None, 12, 12)               0         ['attention_scores[0][0]']    
+                                                                                                  
+ repeat_vector3d_11 (Repeat  (None, 12, 12, 64)           0         ['gat_value[0][0]']           
+ Vector3D)                                                                                        
+                                                                                                  
+ gat_aggregate (Lambda)      (None, 12, 64)               0         ['attention_weights[0][0]',   
+                                                                     'repeat_vector3d_11[0][0]']  
+                                                                                                  
+ tf.__operators__.add_3 (TF  (None, 12, 64)               0         ['prompt_condition[0][0]',    
+ OpLambda)                                                           'gat_aggregate[0][0]']       
+                                                                                                  
+ gat_norm (LayerNormalizati  (None, 12, 64)               128       ['tf.__operators__.add_3[0][0]
+ on)                                                                ']                            
+                                                                                                  
+ action_hidden (Dense)       (None, 12, 32)               2080      ['gat_norm[0][0]']            
+                                                                                                  
+ action_base (Dense)         (None, 12, 4)                132       ['action_hidden[0][0]']       
+                                                                                                  
+ adjust_scale (Dense)        (None, 12, 4)                68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ multiply_3 (Multiply)       (None, 12, 4)                0         ['action_base[0][0]',         
+                                                                     'adjust_scale[0][0]']        
+                                                                                                  
+ adjust_bias (Dense)         (None, 12, 4)                68        ['prompt_gen_2[0][0]']        
+                                                                                                  
+ adjacency_matrix (InputLay  [(None, 12, 5, 12)]          0         []                            
+ er)                                                                                              
+                                                                                                  
+ grounded_action (Add)       (None, 12, 4)                0         ['multiply_3[0][0]',          
+                                                                     'adjust_bias[0][0]']         
+                                                                                                  
+==================================================================================================
+Total params: 19468 (76.05 KB)
+Trainable params: 19468 (76.05 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Start load samples at 1768130047.4867241
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+load_sample for inter 0
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+===== load samples finished =====
+==== memory size after forget ====: 240
+==== memory samples number =====: 240
+update_network_for_agents 1
+update agent 0
+Epoch 1/100
+17/17 - 3s - loss: 0.2513 - val_loss: 0.2503 - 3s/epoch - 190ms/step
+Epoch 2/100
+17/17 - 0s - loss: 0.2295 - val_loss: 0.2433 - 143ms/epoch - 8ms/step
+Epoch 3/100
+17/17 - 0s - loss: 0.2217 - val_loss: 0.2376 - 125ms/epoch - 7ms/step
+Epoch 4/100
+17/17 - 0s - loss: 0.2178 - val_loss: 0.2378 - 122ms/epoch - 7ms/step
+Epoch 5/100
+17/17 - 0s - loss: 0.2149 - val_loss: 0.2353 - 112ms/epoch - 7ms/step
+Epoch 6/100
+17/17 - 0s - loss: 0.2124 - val_loss: 0.2365 - 132ms/epoch - 8ms/step
+Epoch 7/100
+17/17 - 0s - loss: 0.2108 - val_loss: 0.2359 - 113ms/epoch - 7ms/step
+Epoch 8/100
+17/17 - 0s - loss: 0.2098 - val_loss: 0.2357 - 126ms/epoch - 7ms/step
+Epoch 9/100
+17/17 - 0s - loss: 0.2084 - val_loss: 0.2383 - 113ms/epoch - 7ms/step
+Epoch 10/100
+17/17 - 0s - loss: 0.2081 - val_loss: 0.2401 - 157ms/epoch - 9ms/step
+Epoch 11/100
+17/17 - 0s - loss: 0.2085 - val_loss: 0.2420 - 114ms/epoch - 7ms/step
+Epoch 12/100
+17/17 - 0s - loss: 0.2077 - val_loss: 0.2405 - 116ms/epoch - 7ms/step
+Epoch 13/100
+17/17 - 0s - loss: 0.2059 - val_loss: 0.2437 - 111ms/epoch - 7ms/step
+Epoch 14/100
+17/17 - 0s - loss: 0.2045 - val_loss: 0.2402 - 107ms/epoch - 6ms/step
+Epoch 15/100
+17/17 - 0s - loss: 0.2043 - val_loss: 0.2427 - 121ms/epoch - 7ms/step
+/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/site-packages/keras/src/engine/training.py:3000: UserWarning: You are saving your model as an HDF5 file via `model.save()`. This file format is considered legacy. We recommend using instead the native Keras format, e.g. `model.save('my_model.keras')`.
+  saving_api.save_model(
+Traceback (most recent call last):
+  File "add_three/run_promptgat.py", line 260, in <module>
+    main(args)
+  File "add_three/run_promptgat.py", line 238, in main
+    pipeline_wrapper(dic_agent_conf=deploy_dic_agent_conf,
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/utils.py", line 21, in pipeline_wrapper
+    ppl.run(multi_process=False)
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/pipeline.py", line 151, in run
+    updater_wrapper(cnt_round=cnt_round,
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/pipeline.py", line 67, in updater_wrapper
+    updater.update_network_for_agents()
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 103, in update_network_for_agents
+    self.update_network(i)
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/utils/updater.py", line 98, in update_network
+    self.agents[i].save_network("round_{0}_inter_{1}".format(self.cnt_round, self.agents[i].intersection_id))
+  File "/data/home_dir/liyang/pythonuser/HyoerDQN_new/HyperbolicLight/add_three/models/promptgat_agent.py", line 319, in save_network
+    self.q_network.save(os.path.join(self.dic_path["PATH_TO_MODEL"], "%s.h5" % file_name))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/site-packages/keras/src/utils/traceback_utils.py", line 70, in error_handler
+    raise e.with_traceback(filtered_tb) from None
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 205, in _deepcopy_list
+    append(deepcopy(a, memo))
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 296, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 210, in <listcomp>
+    y = [deepcopy(a, memo) for a in x]
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 270, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 230, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/data/home_dir/liyang/miniconda3/envs/cityflow/lib/python3.8/inspect.py", line 1144, in getfullargspec
+    raise TypeError('unsupported callable') from ex
+TypeError: unsupported callable
